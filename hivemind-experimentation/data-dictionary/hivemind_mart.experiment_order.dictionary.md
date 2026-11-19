@@ -1080,5 +1080,5 @@ The definitions below are **not clear** from the data, Hivemind MCP or any docum
 - Verified table doc: hivemind_gdc\tables/hivemind_mart.experiment_order.md (traps, mandatory filters, reconciliation figures).
 - MCP enums: Hivemind MCP tool input schemas (trafficType, customerReportFilter).
 - MCP payloads: saved MCP payloads (author's local workspace) - get_experiment_by_id config (trafficType, baselineCohortId, cohorts, scorecardTemplate, category, status) and get_commercial_os_metrics (cohort_id_dim, sample, gcr, winsorization_diagnostics.gcr_raw) for the 5 profiled experiments.
-- Use case: hivemind_gdc\use-cases/experimentation-hm-whats-it-worth.md (Path C product-line decomposition).
+- Use case: use-cases/experimentation-whats-it-worth.md (Path C product-line decomposition).
 - Read-only Redshift SQL run 2026-11-13 on single latest partitions of MKT_SMS_516-UPM-D5_CM-24664, recore_abn_gdexp_13936, abn_gdexp_14418, agi_plg_email_inline_upgrade_erp (fill rates, key uniqueness, refund sign, gcr vs receipt price, segment defaults, partition growth).

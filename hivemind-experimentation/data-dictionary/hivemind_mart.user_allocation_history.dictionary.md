@@ -479,5 +479,5 @@ The definitions below are **not clear** from the data, Hivemind MCP or any docum
 - Hivemind MCP enums: Hivemind MCP tool input schemas (trafficType, customerReportFilter).
 - MCP payloads: saved MCP payloads (author's local workspace) (config trafficType / baselineCohortId / scorecardTemplate / cohorts / status / triggerEvent / rolloutDate; analysis healthMetric.summary.sampleCount / startTime / endTime / crossBucketCount; 'Analysis skipped' warnings).
 - Other profiles for cross-table values: `experiment_metadata_snap`, `analysis_result_cln`, `experiment_order` profile.json in the same folder.
-- Use-cases: `experimentation-hm-did-it-work.md`, `experimentation-hm-whats-it-worth.md` (bucketed users as per-user denominator; doc #521 iGCR uses all bucketed cohorts).
+- Use-cases: `experimentation-did-it-work.md`, `experimentation-whats-it-worth.md` (bucketed users as per-user denominator; doc #521 iGCR uses all bucketed cohorts).
 - Read-only Redshift SQL, 2026-11-13, on `hivemind_mart.user_allocation_history` and `hivemind_mart.experiment_metadata_snap`, one experiment per statement with `bucketed_mst_date` bounds (per-cohort counts, null patterns, timestamp relationships, date = DATE(ts) check).

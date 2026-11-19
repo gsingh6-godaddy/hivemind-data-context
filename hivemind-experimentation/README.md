@@ -2,12 +2,14 @@
 
 This folder holds GD Data Context files for two Hivemind experimentation use cases. It is for leader review before it is proposed to the GD Data Context bounded-context team in `gdcorp-dna/gd-data-context`. **Nothing here is live**: no agent reads this repo.
 
+**Terms used in this folder.** *Hivemind MCP* — the Hivemind API that agents can call; it is the system of record for experiment results, so answers were checked against it. *Golden set* — the list of test questions with their expected answers, written before testing. *Blind test* — the agent answering could see only these files and Redshift, not the expected answers.
+
 ## The two use cases
 
 | Use case | Questions it answers | File |
 |---|---|---|
-| **Did it work?** | Did experiment X win? Was it still significant on the last report before rollout, and did the result flicker? Give me the full readout. | [use-cases/experimentation-hm-did-it-work.md](use-cases/experimentation-hm-did-it-work.md) |
-| **What is it worth?** | What governed iGCR did X deliver, and on which metric? What is the lift worth per user and per day? Which product lines explain the GCR gap? | [use-cases/experimentation-hm-whats-it-worth.md](use-cases/experimentation-hm-whats-it-worth.md) |
+| **Did it work?** | Did experiment X win? Was it still significant on the last report before rollout, and did the result flicker? Give me the full readout. | [use-cases/experimentation-did-it-work.md](use-cases/experimentation-did-it-work.md) |
+| **What is it worth?** | What governed iGCR did X deliver, and on which metric? What is the lift worth per user and per day? Which product lines explain the GCR gap? | [use-cases/experimentation-whats-it-worth.md](use-cases/experimentation-whats-it-worth.md) |
 
 Each file routes a question to a path (A, B or C) and gives the SQL, the interpretation rules, the gotchas and an "Out of scope (decline)" list.
 
@@ -26,7 +28,7 @@ All tests were blind. An agent could read only the files under test and run read
 
 The full list of questions, the verified answer for each and the per-question results are in **[EVAL_QUESTIONS.md](EVAL_QUESTIONS.md)**. Every answer, its SQL and the grader's notes are in **[eval/](eval/)**.
 
-**Latest run: 2026-11-19, after the review fixes** (corpus file hashes in `eval/grades.json`).
+**Latest run: 2026-11-19, after the review fixes** (the exact file versions tested are recorded in `eval/grades.json`).
 
 | Test | Result |
 |---|---|
@@ -56,7 +58,7 @@ Those rules live in the use-case files. The table files say what the data means;
 - **Find gaps from run times, not `report_date` labels.** Runs that start after midnight carry the previous day's label. A gap is runs more than 36 hours apart.
 - **`experiment_order` partitions are cumulative.** Read one partition, the latest. Summing across partitions double-counts.
 - **`annualization_value` is the governed iGCR with the discount already applied.** Do not apply the surface discount again.
-- **Golden set errata:**
+- **Corrections to the golden set:**
   - HM-S-1 and HM-S-2 anchor on a run that is after rollout once UTC is converted. The true S-1 is not significant at rollout (p 0.33).
   - Commercial OS figures for `recore_abn_gdexp_13936` have drifted since 2026-10-22.
 
@@ -70,16 +72,15 @@ Those rules live in the use-case files. The table files say what the data means;
 
 Each is flagged **⚠️ OWNER INPUT NEEDED (ID)** where it appears in the files, and all 43 are collected in [data-dictionary/OWNER_INPUT_NEEDED.md](data-dictionary/OWNER_INPUT_NEEDED.md). Until an owner answers, agents must reply "definition not confirmed by the Hivemind owners" and not guess.
 
-## Questions for reviewers
+## Status of the review questions
 
-1. **Overlap with what's live.** `gd-data-context`'s `knowledge_wiki/global/tables/` already has all 4 `hivemind_mart` table files (from PR #194 and later edits, including the dify and domains_aftermarket additions). PR #260 also changes them. Should these versions replace, merge with, or sit beside those files?
-2. **Intent overlap.** The existing `scorecard` and `rollout_decision` intents share aliases such as "did the experiment win". Which entry should own them?
-3. **Where the dictionary lives.** Should the full data dictionary go into `knowledge_wiki/`, or stay as reference documentation outside the agent's routing?
-4. **Ownership.** Who answers the 43 owner questions, and who maintains these files after go-live?
+1. **Overlap with the live table files.** Resolved in gdcorp-dna/gd-data-context#717. Each `hivemind_mart` table now has one merged file. It keeps the existing guidance that is still correct and drops what the data contradicts; the PR lists both.
+2. **Which entry owns "did the experiment win".** Resolved in #717: it moves from `scorecard` to `experiment_verdict`. Three existing entries got short redirect notes. A routing check routed 13 of 16 sample questions to a single entry (`eval/routing_check.json`).
+3. **Where the data dictionary lives.** Still open. It stays in this repo as reference documentation and is not in #717.
+4. **Ownership.** Still open: who answers the 43 owner questions, and who maintains these files after go-live.
 
 ## Path to go-live
 
-1. Leaders review this PR.
-2. A PR to `gdcorp-dna/gd-data-context` brings the files to the bounded-context team, who decide on questions 1 to 3.
-3. The files move into `knowledge_wiki/global/` (`use-cases/experimentation/` and `tables/`) and the `registration/` entries are added.
-4. The 24-question eval is re-run against the merged corpus.
+1. Leaders review this repo. Done: review comments addressed on 2026-11-19.
+2. gdcorp-dna/gd-data-context#717 (draft) brings the files to the bounded-context team.
+3. After it merges, re-run the 24-question test against the live wiki.

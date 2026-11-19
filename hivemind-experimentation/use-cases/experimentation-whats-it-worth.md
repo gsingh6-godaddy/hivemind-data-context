@@ -1,11 +1,11 @@
 ---
 type: use-case
-entry_id: experimentation-hm-whats-it-worth
+entry_id: experimentation-whats-it-worth
 products: [experimentation]
 pnl_lines: []
 metric_family: gcr
 metric_variant: igcr
-intents: [hm_igcr_lookup]
+intents: [governed_igcr_lookup]
 status: DETERMINISTIC
 historical_question_count: 0
 last_updated: 2026-11-19
@@ -13,20 +13,21 @@ sources:
   alation_query_ids: []
   governed_articles: [521, 439]
 methodology:
-  authority: pattern_doc
+  authority: verified against Hivemind
   source_chain: [hivemind_mart.experiment_metadata_snap, hivemind_mart.analysis_result_cln, hivemind_mart.experiment_order]
   refresh: "daily (~D-1)"
 derived_from: []
 supersedes: null
 verified_on: 2026-11-19
 notes:
-  - "Merged 2026-11-13 from Path A of experimentation-hm-whats-it-worth, -daily-dollar-impact and -product-line-gcr (SQL unchanged)."
   - "annualization_value is the governed iGCR (Alation doc #521 / #439): discount factor and seasonality mix already applied."
 ---
 
 # What is experiment X worth? — governed iGCR, $ per user / per day, product-line GCR breakdown
 
 > Single-experiment money questions: the governed annualized iGCR and the metric it was annualized on (overall vs product-level), the dollar value of a lift per user and per day, and which product lines / new vs renewal explain the GCR gap.
+
+> **Terms used here.** *iGCR* (incremental GCR) — the annualized GCR impact of an experiment's lift, treatment vs control (see the `gcr` metric family, variant `igcr`); the governed value is stored as `annualization_value`, with the surface discount already applied. *GCR* — gross cash receipts. *Lift* — treatment minus control. *Pair basis* — treatment users + control users only; *all-cohort basis* — every cohort's users (they differ for tests with 3 or more arms). *Commercial OS* — a separate Hivemind reporting service with its own winsorized GCR numbers. *Raw GCR* — order GCR before Hivemind's winsorization and variance reduction. *Partition* — one daily snapshot of `experiment_order` (each one holds the full history to date).
 
 ## Routing — pick the path first
 
@@ -35,7 +36,7 @@ notes:
 | "What iGCR did X deliver?", "what was annualized, is it overall or product-level?", "why is there no iGCR?" | **Path A — Governed iGCR lookup** |
 | "How many dollars per user / per day is the lift worth?", "daily dollar value", "what is the GCR lift worth per day?" | **Path B — Daily $ value** (always show the Path A governed iGCR per day beside it) |
 | "Where did the GCR difference come from?", "which product lines / new vs renewal explain the gap?" | **Path C — Product-line GCR decomposition** |
-| Did it win / significance / readout | not here, use experimentation-hm-did-it-work |
+| Did it win / significance / readout | not here, use experimentation-did-it-work |
 | $ value of a conversion-rate lift, iGCR "landed" since rollout, which product line is significant, recompute iGCR, iGCR vs target | **decline** (see Out of scope) |
 
 **Timezone rule (applies to every path):** `rollout_mst_ts` holds the Hivemind rolloutDate as a **UTC** instant despite its name (verified against `get_experiment_by_id` rolloutDate on 10 experiments, 2026-11-13). Always use `DATEADD(hour, -7, rollout_mst_ts)` as the MST rollout time, label times you show as MST, and compare report run times (`insert_utc_ts` − 7h) to the converted value. A value of exactly 00:00:00 UTC is a date-only rollout = 17:00 MST the previous day.
@@ -126,10 +127,10 @@ Shared rules: annualization_value is the governed iGCR with the discount already
   - daily $ at full rollout (undiscounted) = $ per user × users per day
   - governed iGCR per day = `annualization_value` / 365 (discounted, seasonality-adjusted — doc #521)
 - **Metric variant**: igcr (see `metric-families/gcr.md`)
-- **Time anchor**: `report_date` = latest report that has rows for the chosen metric (R3); `duration_day_value` for the per-day divisor
+- **Time anchor**: `report_date` = latest report that has rows for the chosen metric; `duration_day_value` for the per-day divisor
 - **Grain**: one row per treatment cohort vs control **per metric category** (a target metric configured as both guardrail and informative returns one row per category; use the row whose category matches how the experiment configured it — decision first, else guardrail)
 - **Metric choice (in order)**: 1) the metric the user names (`'<metric_id>'`, bare id; pass `''` if none); 2) the governed annualized metric (`annualized_metric_definition_id`); 3) decision metrics whose `label` contains "GCR". Only $-per-user metrics (label "GCR", receipts) give a dollar answer.
-- **Key filters**: all 8 segment columns = 'ALL' (R4), `SELECT DISTINCT` (duplicate grains), metric id compared on `REGEXP_REPLACE(metric_id, '_[0-9a-f]{32}$', '')` (R5), treatment rows = `cohort_id <> control_cohort` (R6).
+- **Key filters**: all 8 segment columns = 'ALL' (overall rows only), `SELECT DISTINCT` (duplicate grains), metric id compared on `REGEXP_REPLACE(metric_id, '_[0-9a-f]{32}$', '')` (hash suffix stripped), treatment rows = `cohort_id <> control_cohort`.
 - **SQL**:
   ```sql
   WITH exp AS (
@@ -227,7 +228,7 @@ Shared rules: annualization_value is the governed iGCR with the discount already
 - **Metric variant**: total_gcr (all orders, new + renewal; see `metric-families/gcr.md`)
 - **Time anchor**: `record_create_mst_date` — cumulative snapshot partition (STRING 'YYYY-MM-DD'); the latest partition is usually the last analysis report_date / day after bucketing stopped.
 - **Grain**: treatment cohort × `product_pnl_line_name` × `product_pnl_new_renewal_name` × `product_period_name`
-- **Key filters**: `experiment_id = '<experiment_id>'`, `record_create_mst_date = '<latest_partition>'` (one partition, R9). Refund rows (`refund_flag = TRUE`) are kept: they carry positive gross GCR, so the cells are **gross** GCR. experimentation-product-impact filters `refund_flag = FALSE` (net of refunds); the two give different totals by design — say which one you quote. Cell shares are reliable; absolute totals can sit below Commercial OS `gcr_raw` (partitions freeze ~1 day after bucketing) — do not present them as the COS figure.
+- **Key filters**: `experiment_id = '<experiment_id>'`, `record_create_mst_date = '<latest_partition>'` (exactly one partition — partitions are cumulative). Refund rows (`refund_flag = TRUE`) are kept: they carry positive gross GCR, so the cells are **gross** GCR. experimentation-product-impact filters `refund_flag = FALSE` (net of refunds); the two give different totals by design — say which one you quote. Cell shares are reliable; absolute totals can sit below Commercial OS `gcr_raw` (partitions freeze ~1 day after bucketing) — do not present them as the Commercial OS figure.
 - **Users**: `COUNT(DISTINCT CASE WHEN experiment_user_identifier = 'shopper_id' THEN shopper_id ELSE visitor_guid END)` — the id type the experiment buckets on. (`COALESCE(shopper_id, visitor_guid)` undercounts visitor-keyed experiments where logged-in visitors also carry a shopper_id.)
 - **Control cohort**: `analysis_result_cln.control_cohort` on the latest report, else `experiment_metadata_snap.baseline_cohort_id`.
 
@@ -373,7 +374,7 @@ Decline these even when the data looks like it could answer them: say what canno
 - "How much of this iGCR has actually landed / been realised since rollout?" — not in this table. Point to Commercial OS post-rollout durability (`get_commercial_os_post_rollout_metrics`, while-active / 30 / 90 / 180 / 365-day lift) and Finance for booked revenue.
 - "Re-compute the iGCR with a different discount / different metric" — the governed value is authoritative; recomputation needs the prior-year GCR mix inputs (doc #521 DATAGOV query) and is an analyst task; the formula is experimentation-compute-igcr.
 - "What iGCR would a partial (e.g. 50%) rollout deliver?" — doc #521 assumes 100% of the target segment; scaling requires the target-audience share, which is not stored.
-- Daily $ value of the lift → Path B of experimentation-hm-whats-it-worth. Portfolio totals → experimentation-portfolio.
+- Daily $ value of the lift → Path B of experimentation-whats-it-worth. Portfolio totals → experimentation-portfolio.
 
 ### For Path B (Daily $ value of a lift)
 - "What is the daily dollar value of the conversion-rate lift?" — a rate metric has no $/user; Commercial OS has a separate `cvr` impact with its own (undocumented) $ conversion. Decline the $ conversion from this table; point to Commercial OS `metric_impact.cvr` labelled as Commercial OS's figure.
@@ -382,7 +383,7 @@ Decline these even when the data looks like it could answer them: say what canno
 
 ### For Path C (Product-line GCR decomposition)
 - "Which product line's lift is statistically significant?" — no significance here. Point to the Hivemind scorecard product-specific metrics (e.g. a product GCR metric in `analysis_result_cln`) or the segmentation results tools; do not infer significance from cell size.
-- "Annualize the product-line gap" — not a governed number; use Path A of experimentation-hm-whats-it-worth (governed iGCR) or Commercial OS annualized (labelled as Commercial OS, overall, undiscounted).
+- "Annualize the product-line gap" — not a governed number; use Path A of experimentation-whats-it-worth (governed iGCR) or Commercial OS annualized (labelled as Commercial OS, overall, undiscounted).
 - "Break down by customer segment / market / device" — different dimensions; use experimentation-segmentation, not this one.
 
 ## Gotchas
@@ -403,9 +404,9 @@ Decline these even when the data looks like it could answer them: say what canno
 - **Hivemind `metric_value` is winsorized / CUPED-adjusted**, Commercial OS is winsorized differently and uses *overall* GCR (all products, new + renewal), and `experiment_order` is raw. Expect three different per-user deltas for the same experiment; Commercial OS `winsorization_diagnostics.gcr_raw` shows how much winsorization removed.
 - **Sample basis**: Commercial OS `metric_impact` uses treatment + control sample; doc #521 iGCR uses all bucketed cohorts. Identical for 2-arm tests, different for multi-arm.
 - **Per-user Δ accumulates over the observation window** (bucketing start → report_date, which continues after bucketing stops). `delta_per_user_per_day_usd` is only a rough rate; do not multiply it by users again.
-- Use the latest report_date that has the metric (R3) and do not mix `analysis_method_used` values across dates.
-- Undiscounted daily $ × 365 is NOT iGCR. Use Path A of experimentation-hm-whats-it-worth for the governed figure.
-- `duration_day_value` ≈ last − first bucket; never use `ended_at_mst_ts` or `end_mst_date` (R2).
+- Use the latest report_date that has the metric and do not mix `analysis_method_used` values across dates.
+- Undiscounted daily $ × 365 is NOT iGCR. Use Path A of experimentation-whats-it-worth for the governed figure.
+- `duration_day_value` ≈ last − first bucket; never use `ended_at_mst_ts` or `end_mst_date`.
 
 ### Path C — Product-line GCR decomposition
 - **One partition only.** Summing partitions multiplies GCR by the number of days. Never use `BETWEEN` on `record_create_mst_date`.

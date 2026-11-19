@@ -76,8 +76,8 @@ verified_on: 2026-11-19
 | Filter | Expression | Why | Source |
 |--------|------------|-----|--------|
 | Scope | `experiment_id = '<id>'` (or IN-list) | unscoped scans over report dates time out (>2 min) | domain_doc |
-| Overall rows | all 8 segment columns `= 'ALL'` | otherwise rows multiply across segment combinations | use_case:experimentation-hm-did-it-work |
-| One report | `report_date = <chosen date>` | history is kept; mixing dates double-counts | use_case:experimentation-hm-did-it-work |
+| Overall rows | all 8 segment columns `= 'ALL'` | otherwise rows multiply across segment combinations | use_case:experimentation-did-it-work |
+| One report | `report_date = <chosen date>` | history is kept; mixing dates double-counts | use_case:experimentation-did-it-work |
 | DIFY SQL rate check | `metric_id ILIKE '%sales_qualified_dify_lead%'` | DIFY SQL-rate guardrail only; narrows to the DIFY lead metric | use_case:dify-experiments |
 
 ## Omitted Columns
@@ -110,7 +110,7 @@ verified_on: 2026-11-19
 - **Partial newest load test**: a report_date is complete when it has the same number of `metric_category = 'decision'` rows as the previous report_date. If the newest date has fewer, use the previous one and say why.
 - **Run time**: `report_date` is a label; a run executed just after midnight carries the previous day's label. Use `DATEADD(hour, -7, MIN(insert_utc_ts))` per report_date (the first publish) as the MST run-time proxy — it is publish time, not run time, so a republish can only move `MAX`, never `MIN` — and find missing runs as gaps of more than 36 h between consecutive run times, not as skipped labels.
 - Post-rollout reruns recompute against the new 100/0 split and produce false SRM. For health checks use the last report on or before the real end and skip whole REPORT DATES where any cohort has `expected_proportion` 0 or 1 — filter per report date, not per row: with 3+ cohorts the SRM p-value sits on a `cohort_id = 'Overall'` row whose `expected_proportion` is NULL, and a row filter silently drops it. With 2 cohorts the p-value is on the treatment row. The SRM test uses its own alpha (0.01) and is a sequential likelihood-ratio test.
-- The report dated on the real end covers data only to about the prior day, so its cohort counts sit below `user_allocation_history`; use UAH for counts and the report for the SRM verdict.
+- The report dated on the real end covers data only to about the prior day, so its cohort counts sit below `user_allocation_history`; use `user_allocation_history` for counts and the report for the SRM verdict.
 - `metric_id` hash suffix — never exact-match against metadata lists; strip the suffix.
 - Exact duplicate rows exist for some grains — use `SELECT DISTINCT`.
 - Values are Hivemind-adjusted (winsorization / variance reduction); raw SQL from `experiment_order` will differ by a few percent.
@@ -119,7 +119,7 @@ verified_on: 2026-11-19
 
 ## ⚠️ **OWNER INPUT NEEDED**
 
-These definitions are **not clear** and must be filled in by a Hivemind data owner: `missing_pre_experiment_data_* (4 columns)` (OQ-AR-01); `start_mst_ts / end_mst_ts` (OQ-AR-02); `market_sub_region codes 'DEM', 'ROW DM', 'ROW EM', 'OTHERS'` (OQ-AR-03); `statistical_test_name = 'Mann-Whitney U'` (OQ-AR-04); `relative_confidence_interval tokens '(None, None)', '(-inf, …)', '(-1.0, -1.0)'` (OQ-AR-05); `metric_delta on SRM (OverallHealth) treatment rows` (OQ-AR-06); `metric_significance_flag on Bayesian rows` (OQ-AR-07); `control-cohort labels (wacmnth, waddch, smsidm, aabf2p55h, binshown, trust-base, A, …) and scorecard template contents` (OQ-AR-08). Each ID is an open question to the Hivemind data owners (#hivemind-support); the full question list is in the PR that added this section. If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
+These definitions are **not clear** and must be filled in by a Hivemind data owner: `missing_pre_experiment_data_* (4 columns)`; `start_mst_ts / end_mst_ts`; `market_sub_region codes 'DEM', 'ROW DM', 'ROW EM', 'OTHERS'`; `statistical_test_name = 'Mann-Whitney U'`; `relative_confidence_interval tokens '(None, None)', '(-inf, …)', '(-1.0, -1.0)'`; `metric_delta on SRM (OverallHealth) treatment rows`; `metric_significance_flag on Bayesian rows`; `control-cohort labels (wacmnth, waddch, smsidm, aabf2p55h, binshown, trust-base, A, …) and scorecard template contents`. Each is an open question for the Hivemind data owners (#hivemind-support). If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
 
 ## Provenance & Gaps
 

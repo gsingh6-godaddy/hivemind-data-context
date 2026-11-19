@@ -1,10 +1,10 @@
 # The 24 test questions
 
-These are the 24 questions used to test this folder: 12 per use case, taken from the Hivemind golden question set. 18 come from the "Did it work" and "What it's worth" tabs. The other 6 are **decline** questions. For those, the right answer is to refuse the part the data can't support, say why, and point to the right source, without making up a number.
+These are the 24 questions used to test this folder: 12 per use case, taken from the Hivemind golden set (test questions with expected answers written before testing). 18 come from the "Did it work" and "What it's worth" tabs. The other 6 are **decline** questions. For those, the right answer is to refuse the part the data can't support, say why, and point to the right source, without making up a number.
 
 The questions cover 10 experiments.
 
-**How each answer was checked.** An agent answered each question blind: it could read only these files and run read-only Redshift SQL. A separate grader then compared every number in the answer with Hivemind MCP, the system of record, on 2026-11-13. Where MCP has no field for a value (governed iGCR, product-line cells), the grader used the golden expected answer instead.
+**How each answer was checked.** An agent answered each question blind: it could read only these files and run read-only Redshift SQL. A separate grader then compared every number in the answer with Hivemind MCP (the Hivemind API, the system of record), most recently on 2026-11-19. Where MCP has no field for a value (governed iGCR, product-line cells), the grader used the golden expected answer instead.
 
 **Columns**
 - **Verified answer:** the key values in the answer that matched MCP. Times are MST.
@@ -14,8 +14,8 @@ The questions cover 10 experiments.
 Results are ✅ match, 🟡 partial match, ❌ mismatch. **Checked against** says where the truth came from: "MCP + golden" means the grader checked every value MCP holds against MCP and the rest (governed iGCR, product-line cells, badge, Redshift report counts) against the golden answer; "golden only" means MCP had no field to check. Answers, SQL and grader notes per question are in [eval/](eval/).
 
 The path codes map to the use-case files:
-- **V** verdict, **S** significance before rollout, **R** readout (`experimentation-hm-did-it-work.md`)
-- **IL** iGCR lookup, **DD** daily dollars, **PL** product-line breakdown (`experimentation-hm-whats-it-worth.md`)
+- **V** verdict, **S** significance before rollout, **R** readout (`experimentation-did-it-work.md`)
+- **IL** iGCR lookup, **DD** daily dollars, **PL** product-line breakdown (`experimentation-whats-it-worth.md`)
 
 ## Did it work? (12)
 

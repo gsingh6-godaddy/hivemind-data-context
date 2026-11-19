@@ -59,15 +59,15 @@ verified_on: 2026-11-19
 
 | Filter | Expression | Why | Source |
 |--------|------------|-----|--------|
-| Experiment | `experiment_id = '<id>'` | 2.3B rows; anything wider times out | use_case:experimentation-hm-whats-it-worth |
-| One snapshot | `record_create_mst_date = '<latest_partition>'` (a literal), where `<latest_partition>` = `SELECT MAX(record_create_mst_date) FROM hivemind_mart.experiment_order WHERE experiment_id = '<id>' AND record_create_mst_date >= '<last_bucket_date>'` | partitions are cumulative; summing a range inflates GCR ~10–13×. The MAX lookup needs the literal lower bound (Spectrum partition pruning) or it times out | use_case:experimentation-hm-whats-it-worth |
+| Experiment | `experiment_id = '<id>'` | 2.3B rows; anything wider times out | use_case:experimentation-whats-it-worth |
+| One snapshot | `record_create_mst_date = '<latest_partition>'` (a literal), where `<latest_partition>` = `SELECT MAX(record_create_mst_date) FROM hivemind_mart.experiment_order WHERE experiment_id = '<id>' AND record_create_mst_date >= '<last_bucket_date>'` | partitions are cumulative; summing a range inflates GCR ~10–13×. The MAX lookup needs the literal lower bound (Spectrum partition pruning) or it times out | use_case:experimentation-whats-it-worth |
 
 ## Metric Expressions
 
 | Metric | Expression | Synonyms | Source |
 |--------|------------|----------|--------|
-| Users per cohort | `COUNT(DISTINCT CASE WHEN experiment_user_identifier = 'shopper_id' THEN shopper_id ELSE visitor_guid END)` over all rows incl. `order_id IS NULL` | sample, n | use_case:experimentation-hm-whats-it-worth |
-| Raw GCR per user | `SUM(gcr_usd_amt) / users` | GCR per user | use_case:experimentation-hm-whats-it-worth |
+| Users per cohort | `COUNT(DISTINCT CASE WHEN experiment_user_identifier = 'shopper_id' THEN shopper_id ELSE visitor_guid END)` over all rows incl. `order_id IS NULL` | sample, n | use_case:experimentation-whats-it-worth |
+| Raw GCR per user | `SUM(gcr_usd_amt) / users` | GCR per user | use_case:experimentation-whats-it-worth |
 
 ## Omitted Columns
 
@@ -96,7 +96,7 @@ verified_on: 2026-11-19
 
 - Cumulative partitions: use exactly one partition (the latest for the experiment). `BETWEEN` / `>=` on `record_create_mst_date` multiplies GCR.
 - Values are raw and there is no significance here. Hivemind scorecard per-user values are winsorized / variance-reduced; the gap is often a few % but can be an order of magnitude on low-conversion experiments (abn_gdexp_14418: winsorized control GCR $64.5k vs raw $610k in Commercial OS). Never compare raw per-user values from this table to scorecard values.
-- **Does NOT reconcile to Commercial OS `gcr_raw`.** User counts match the Commercial OS / Hivemind samples exactly, but GCR totals can sit below COS `winsorization_diagnostics.gcr_raw`: 0.3% low on recore_abn_gdexp_13936, 1.4% low on serp_sherpa_display_when_taken_2x, and 31% low on abn_gdexp_14418 (a rolled-back test: partitions stopped 2026-10-15 with orders to 2026-10-13, while COS kept attributing orders through 2026-11-03). Expect a close match for experiments analysed soon after they end and a growing gap when COS keeps accruing orders after the partitions freeze. Use this table for WHERE the gap sits (product line / new-renewal / term shares), not for totals; for a COS-comparable total quote `get_commercial_os_metrics` and label it Commercial OS.
+- **Does NOT reconcile to Commercial OS `gcr_raw`.** User counts match the Commercial OS / Hivemind samples exactly, but GCR totals can sit below Commercial OS `winsorization_diagnostics.gcr_raw`: 0.3% low on recore_abn_gdexp_13936, 1.4% low on serp_sherpa_display_when_taken_2x, and 31% low on abn_gdexp_14418 (a rolled-back test: partitions stopped 2026-10-15 with orders to 2026-10-13, while Commercial OS kept attributing orders through 2026-11-03). Expect a close match for experiments analysed soon after they end and a growing gap when Commercial OS keeps accruing orders after the partitions freeze. Use this table for WHERE the gap sits (product line / new-renewal / term shares), not for totals; for a Commercial OS-comparable total quote `get_commercial_os_metrics` and label it Commercial OS.
 - `<last_bucket_date>` for the partition lookup = `TO_CHAR(last_user_bucket_mst_ts, 'YYYY-MM-DD')` from `experiment_metadata_snap`. Control cohort = `experiment_metadata_snap.baseline_cohort_id` (never infer from the name).
 - `experiment_user_identifier` is the id type, not an id. Count users on the id it names; `COALESCE(shopper_id, visitor_guid)` undercounts visitor-keyed experiments because logged-in visitors also carry a shopper_id.
 - Scans take 15–100 s per experiment even when filtered. This is a Spectrum table partitioned only by `record_create_mst_date`: any query without a literal date bound on it scans every partition and times out. Resolve the latest partition in its own step (bounded by the last bucketing date), then query that one literal partition.
@@ -109,7 +109,7 @@ verified_on: 2026-11-19
 
 ## ⚠️ **OWNER INPUT NEEDED**
 
-These definitions are **not clear** and must be filled in by a Hivemind data owner: `upgraded_pf_id` (OQ-EO-01); `margin_gcr_usd_amt` (OQ-EO-02); `new_acquisition_flag` (OQ-EO-03); `virtual_order_flag` (OQ-EO-04); `product_free_trial_flag / product_free_trial_conversion_flag` (OQ-EO-05); `dpp_order_flag` (OQ-EO-06); `domain_bulk_flag` (OQ-EO-07); `bundle_id vs parent_bundle_id` (OQ-EO-08); `segment values: customer_type 'Not Evaluated', product_pnl_group/category 'NA', market_site 'uk-uk', device 'Other', 'Multiple' in device / market / country` (OQ-EO-09); `customer_tenure_day_segment` (OQ-EO-10); `monthly_recurring_revenue_usd_amt` (OQ-EO-11); `*_mst_* timestamp columns` (OQ-EO-12). Each ID is an open question to the Hivemind data owners (#hivemind-support); the full question list is in the PR that added this section. If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
+These definitions are **not clear** and must be filled in by a Hivemind data owner: `upgraded_pf_id`; `margin_gcr_usd_amt`; `new_acquisition_flag`; `virtual_order_flag`; `product_free_trial_flag / product_free_trial_conversion_flag`; `dpp_order_flag`; `domain_bulk_flag`; `bundle_id vs parent_bundle_id`; `segment values: customer_type 'Not Evaluated', product_pnl_group/category 'NA', market_site 'uk-uk', device 'Other', 'Multiple' in device / market / country`; `customer_tenure_day_segment`; `monthly_recurring_revenue_usd_amt`; `*_mst_* timestamp columns`. Each is an open question for the Hivemind data owners (#hivemind-support). If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
 
 ## Provenance & Gaps
 

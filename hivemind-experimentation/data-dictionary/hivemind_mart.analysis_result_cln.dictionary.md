@@ -859,6 +859,6 @@ The definitions below are **not clear** from the data, Hivemind MCP or any docum
 2. Verified table doc (9/9 vs Hivemind MCP): `tables/hivemind_mart.analysis_result_cln.md`.
 3. Hivemind MCP enums: Hivemind MCP tool input schemas (analysisType, isFixedDesign, alpha, healthMetric_srm).
 4. MCP payloads: saved MCP payloads (author's local workspace). Field mappings were checked against `agi_plg_email_inline_upgrade_erp` (NumericType, healthMetric), `MKT_EM_177_Failed-Billing-Manual-D28_CM-24927` (RatioType) and `serp_precheck_m365_mod_and_non_mod_1col_single_only` (Bayesian).
-5. Use cases: `experimentation-hm-did-it-work.md`, `experimentation-hm-whats-it-worth.md` in `use-cases/`.
+5. Use cases: `experimentation-did-it-work.md`, `experimentation-whats-it-worth.md` in `use-cases/`.
 6. Read-only Redshift SQL, 2026-11-13: report_date 2026-11-10 composition and null/test patterns; segment-era reports 2026-05-01 / 2026-06-01 / 2026-06-02..19; per-experiment row checks for the three experiments above; join check vs `experiment_metadata_snap`.
 7. Sibling profiles (cross-table map): `experiment_metadata_snap.profile.json`, `experiment_order.profile.json`, `user_allocation_history.profile.json`.

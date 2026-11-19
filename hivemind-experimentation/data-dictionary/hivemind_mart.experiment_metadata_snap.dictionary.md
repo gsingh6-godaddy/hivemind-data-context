@@ -351,7 +351,7 @@ Values in this table that join to, or must be compared with, values in the other
 | new_titan_only_version_purchase_gcr_amt | 1 | product-level |
 | conversations_new_paid_gcr | 1 | product-level |
 
-  (Overall vs product-level classification is the rule from use case experimentation-hm-whats-it-worth; per-metric product glosses beyond that rule are read from the id name.)
+  (Overall vs product-level classification is the rule from use case experimentation-whats-it-worth; per-metric product glosses beyond that rule are read from the id name.)
 - **How to use / Traps:** Can be a guardrail or informative metric, not only a decision metric - always state its role by checking it against `decision_metric_id_list` / `guardrail_metric_id_list`. Case-sensitive (`New_customer_new_purchase_gcr`).
 - **Confidence:** Verified.
 
@@ -1144,5 +1144,5 @@ The definitions below are **not clear** from the data, Hivemind MCP or any docum
 2. Verified table doc: `tables/hivemind_mart.experiment_metadata_snap.md` (traps, mandatory filters, BU mapping, iGCR rules).
 3. Hivemind MCP enums: Hivemind MCP tool input schemas.
 4. Hivemind MCP payloads (`get_experiment_by_id`, `get_experiment_analysis`, `get_commercial_os_metrics`) for 17 prod experiments: saved MCP payloads (author's local workspace).
-5. Use cases: `use-cases/experimentation-hm-did-it-work.md`, `experimentation-hm-whats-it-worth.md`.
+5. Use cases: `use-cases/experimentation-did-it-work.md`, `experimentation-whats-it-worth.md`.
 6. Read-only Redshift SQL against `hivemind_mart.experiment_metadata_snap`, 2026-11-13 (population counts, fill by start year, cross-column checks, case-collision ids, API-vs-table comparisons). Other-table vocabularies from the sibling column profiles (author's local workspace).

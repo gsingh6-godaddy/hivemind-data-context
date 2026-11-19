@@ -80,7 +80,7 @@ None known.
 
 ## ⚠️ **OWNER INPUT NEEDED**
 
-These definitions are **not clear** and must be filled in by a Hivemind data owner: `bucket_session_start_mst_ts` (OQ-UA-01); `wam_free_trial_flag` (OQ-UA-02); `device_breakpoint_name, market_site, ip_country_name 'Other' / 'Multiple'` (OQ-UA-03); `customer_tenure_day_segment / domain_ownership_count` (OQ-UA-04); `customer_type / new_existing_customer_name` (OQ-UA-05); `visit_count` (OQ-UA-06); `user key for non-web traffic types` (OQ-UA-07). Each ID is an open question to the Hivemind data owners (#hivemind-support); the full question list is in the PR that added this section. If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
+These definitions are **not clear** and must be filled in by a Hivemind data owner: `bucket_session_start_mst_ts`; `wam_free_trial_flag`; `device_breakpoint_name, market_site, ip_country_name 'Other' / 'Multiple'`; `customer_tenure_day_segment / domain_ownership_count`; `customer_type / new_existing_customer_name`; `visit_count`; `user key for non-web traffic types`. Each is an open question for the Hivemind data owners (#hivemind-support). If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
 
 ## Provenance & Gaps
 
