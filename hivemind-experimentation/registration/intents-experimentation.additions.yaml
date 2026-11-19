@@ -1,11 +1,18 @@
-# Proposed additions to knowledge_wiki/global/vocabulary/intents/experimentation.yaml
-# Not live. Append these under `intents:` after bounded-context review.
-# Overlap to resolve at merge time: the existing `scorecard` and `rollout_decision` intents share aliases
-# such as "did the experiment win". Reviewers should decide which entry owns those aliases.
+# Additions to knowledge_wiki/global/vocabulary/intents/experimentation.yaml, as applied in the gd-data-context PR.
+# Alias ownership is settled (no longer deferred to merge time):
+#   - "did the experiment win" moved from `scorecard` to `hm_verdict` (removed from scorecard's aliases).
+#   - `rollout_decision` keeps ship / rollout calls; experimentation-hm-did-it-work declines them and redirects there.
+#   - `product_impact` keeps generic product breakdowns; `hm_product_line_gcr` owns only the 'where did the GCR difference come from' phrasings.
+#   - `compute_igcr` keeps formula / recompute questions; `hm_igcr_lookup` owns the stored governed value.
+# Checked with a fresh-agent routing test on the combined corpus: eval/routing_check.json.
 
+  # --- Hivemind single-experiment use cases (experimentation-hm-did-it-work / -whats-it-worth) ---
+  # Ownership vs existing routes: "did the experiment win" moved here from `scorecard`; `rollout_decision`
+  # keeps ship/rollout calls (these entries decline them); `product_impact` keeps generic product breakdowns;
+  # `compute_igcr` keeps formula / recompute questions.
   - id: hm_verdict
     type: use-case
-    aliases: ["did experiment X win", "did the test win", "is the lift significant", "lift per variant", "what is the verdict for", "decision metric result for"]
+    aliases: ["did the experiment win", "did experiment X win", "did the test win", "is the lift significant", "lift per variant", "what is the verdict for", "decision metric result for"]
     description: "Decision-metric verdict on the latest Hivemind report for one experiment (experimentation-hm-did-it-work, Path A)"
 
   - id: hm_significance_history
@@ -30,5 +37,5 @@
 
   - id: hm_product_line_gcr
     type: use-case
-    aliases: ["where did the GCR difference come from", "which product lines explain the gap", "new vs renewal GCR split", "GCR by product line for experiment", "product line breakdown of GCR"]
+    aliases: ["where did the GCR difference come from", "which product lines explain the gap", "new vs renewal GCR split", "product line breakdown of the GCR difference"]
     description: "Product-line x new/renewal x term GCR decomposition for one experiment (experimentation-hm-whats-it-worth, Path C)"

@@ -8,7 +8,7 @@
 |---|---|
 | Grain | one row per analyzed user per `experiment_id` (deduplicated; `bucketed_mst_date` = first bucket date) |
 | Primary key | (`experiment_id`, `allocation_id`); `allocation_id` was also unique across the whole profiled scope (1,397,235 distinct of 1,397,235 rows) |
-| Sort / partition key | `bucketed_mst_date` |
+| Partition key | `experiment_id` (Glue catalog, verified 2026-11-19). `bucketed_mst_date` is a useful row filter, not a partition key. |
 | Mandatory filters | `experiment_id = '<exact id>'` (case-sensitive) AND `bucketed_mst_date BETWEEN DATE(first_user_bucket_mst_ts) - 1 AND DATE(last_user_bucket_mst_ts) + 1`, bounds read from `hivemind_mart.experiment_metadata_snap` for the same experiment. Query ONE experiment per statement: unbounded scans are ~20x slower and hit the 2-minute timeout (verified doc: 50-100 s each); a 5-experiment statement in this session was terminated by the server. |
 | User count rule | `COUNT(*)` per `cohort_id` = Hivemind cohort sample. No DISTINCT needed (`COUNT(*) = COUNT(DISTINCT allocation_id)`; on agi_mon_email_banner_multi_surface also `= COUNT(DISTINCT shopper_id)` = 686,464, SQL). |
 | Control cohort | NOT stored here. Always read `experiment_metadata_snap.baseline_cohort_id`; never infer from names like `default`, `off`, `ctrl`. |
@@ -41,7 +41,7 @@ Every cohort count above equals `get_experiment_analysis.healthMetric.summary.sa
 | `shopper_id` | string | 13.62 | 1,175,769 | GoDaddy shopper (customer account) id; NULL on visitor-keyed experiments | Verified |
 | `visitor_guid` | string | 86.38 | 190,324 | Web visitor GUID; filled only on visitor-keyed experiments | Verified |
 | `cohort_id` | string | 0.0 | 14 | Cohort / arm the user was bucketed into | Verified |
-| `bucketed_mst_date` | date | 0.0 | 57 | Date (MST) of first bucketing; sort key, always filter | Verified |
+| `bucketed_mst_date` | date | 0.0 | 57 | Date (MST) of first bucketing; row filter, not a partition key | Verified |
 | `bucketed_mst_ts` | timestamp | 0.0 | 1,343,963 | Timestamp (MST) of first bucketing; MIN/MAX = real start/end | Verified |
 | `bucket_session_start_mst_ts` | timestamp | 0.0 | 1,339,325 | Start of the session associated with the bucketing (MST) | Inferred |
 | `experiment_user_identifier` | string | 0.0 | 2 | Which id type keys the user (= traffic_type_enum) | Verified |
@@ -120,7 +120,7 @@ Every cohort count above equals `get_experiment_analysis.healthMetric.summary.sa
 - **Confidence:** Verified (SQL + MCP config + analysis sampleCount).
 
 ### `bucketed_mst_date` - DATE
-- **Meaning:** Calendar date (MST) of the user's first bucketing into the experiment. Sort key. Equals `DATE(bucketed_mst_ts)` on every row (0 mismatches in all 5 experiments, SQL).
+- **Meaning:** Calendar date (MST) of the user's first bucketing into the experiment. Not a partition key (the table is partitioned by `experiment_id`). Equals `DATE(bucketed_mst_ts)` on every row (0 mismatches in all 5 experiments, SQL).
 - **Profile (scope):** rows 1,397,235, null 0.0%, empty 0.0%, distinct 57, min 2026-08-27, max 2026-10-22.
 - **Values:** values_complete: 57 dates, 2026-08-27 to 2026-10-22. Every value means 'users first bucketed on that MST date'; counts are summed across the 5 experiments, so the shape reflects which experiments were live (MKT_SMS_516 runs across the whole range at a few hundred/day and is the only experiment on 2026-08-27..09-09, 10-11 and 10-21..10-22; MKT_EM_177 09-10..10-06; agi_mon 09-22..10-10; mobile_ios 09-23..10-07; recore 10-12..10-20 00:32, so 10-20 is mostly MKT_SMS_516 - ranges from the MIN/MAX `bucketed_mst_ts` table above).
 

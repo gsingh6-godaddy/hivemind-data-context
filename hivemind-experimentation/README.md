@@ -22,16 +22,24 @@ Each file routes a question to a path (A, B or C) and gives the SQL, the interpr
 
 ## How it was tested
 
-All tests were blind. An agent could read only the files under test and run read-only Redshift SQL. A separate grader then compared every value against Hivemind MCP, the system of record, on 2026-11-13.
+All tests were blind. An agent could read only the files under test and run read-only Redshift SQL. A separate grader then compared each value against Hivemind MCP, the system of record. Where MCP has no field for a value (governed iGCR, product-line cells, Redshift-only report counts), the grader used the golden expected answer instead, and the grades record which values were checked which way.
 
-The full list of questions, the verified answer for each and the per-question results are in **[EVAL_QUESTIONS.md](EVAL_QUESTIONS.md)**.
+The full list of questions, the verified answer for each and the per-question results are in **[EVAL_QUESTIONS.md](EVAL_QUESTIONS.md)**. Every answer, its SQL and the grader's notes are in **[eval/](eval/)**.
+
+**Latest run: 2026-11-19, after the review fixes** (corpus file hashes in `eval/grades.json`).
 
 | Test | Result |
 |---|---|
-| 24 golden questions for the 2 use cases (12 each, including 6 that the agent should decline), using the use-case and table files | **24 / 24 match Hivemind MCP** |
-| The same 24 questions using the 4 table files only | 10 match, 10 partly match, 4 don't match |
-| Table lookup questions (owners, cohorts, lift, SRM, users per cohort, raw GCR), using the table files only | 9 / 9 match |
-| 10 column and value meaning questions: table files only vs table files plus the data dictionary | 3 / 10 → 9 / 10 |
+| 24 golden questions for the 2 use cases (12 each, incl. 6 the agent should decline), use-case + table files | **22 match, 2 partial, 0 mismatch** |
+| — of which checked against Hivemind MCP | 23 questions had at least one value checked against MCP; 1 (HM-PL-4, a decline) had nothing MCP could check |
+| — values MCP has no field for, checked against the golden answer only | governed iGCR (all IL / DD rows), product-line cells (PL rows), badge, Redshift-only report counts |
+| After fixing the 2 partials, each re-run 3 times | HM-V-1: 3/3 match. HM-S-3: 3/3 partial (see below) |
+| Same 24 questions, table files only (2026-11-13) | 10 match, 10 partial, 4 mismatch |
+| 10 column / value meaning questions: table files only vs plus the data dictionary (2026-11-13) | 3 / 10 → 9 / 10 |
+
+**HM-S-3 is a data gap, not a file gap.** Redshift is missing a Hivemind run (2026-09-29 05:53 MST, not significant) that sits inside a 48-hour gap. The files now make the agent find that gap and say "flicker unknown; confirm with `get_experiment_analysis_history`". The golden answer says it did flicker, which only the Hivemind API can show. No Redshift-only answer can match it.
+
+The earlier "24 / 24" (2026-11-13) used the same rubric, but did not separate MCP-checked values from golden-only values. It is replaced by the numbers above.
 
 **Why both file types are needed.** With the table files only, almost every number still matched MCP. What went wrong was the method:
 - which report to headline;

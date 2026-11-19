@@ -8,7 +8,7 @@
 
 **Primary key (logical).** `experiment_id, report_date, metric_id, cohort_id, new_existing_customer_name, market_site, device_name, ip_country_name, customer_tenure_day_segment, domain_ownership_count, customer_type, market_sub_region`. It is not enforced. Exact duplicate rows exist (for example, `agi_plg_email_inline_upgrade_erp`, report 2026-10-07, informative `GCR` rows appear twice). The same metric can also appear under two `metric_category` values on one report. Always use `SELECT DISTINCT`.
 
-**Partition / sort.** `report_date` (STRING `'YYYY-MM-DD'`) is the partition column.
+**Partition keys.** `experiment_id`, then `report_date` (STRING `'YYYY-MM-DD'`) (Glue catalog, verified 2026-11-19). Always filter `experiment_id`; add `report_date` to prune further.
 
 **Mandatory filters.**
 
@@ -102,10 +102,10 @@ The 150-experiment profile sample contains **no Bayesian experiments**. That is 
 | 43 | `fixed_design_flag` | boolean | 0.0 | 1 | API `isFixedDesign` (TRUE everywhere observed) | Verified |
 | 44 | `start_mst_ts` | timestamp | 1.38 | 489 | Analysis window start = first bucketing (API `healthMetric.startTime`) | Verified |
 | 45 | `end_mst_ts` | timestamp | 1.38 | 1,907 | Analysis window end = data through (API `healthMetric.endTime`) | Verified |
-| 46 | `insert_utc_ts` | timestamp | 0.0 | 3,105 | When the row was written (UTC); the run time | Verified |
+| 46 | `insert_utc_ts` | timestamp | 0.0 | 3,105 | When the result was published (UTC); a proxy for the run time | Verified |
 | 47 | `analysis_method_used` | string | 0.0 | 2 | fixed / sequential (API `analysisMethodUsed`) | Verified |
 | 48 | `experiment_id` | string | 0.0 | 150 | Experiment key (case-sensitive) | Verified |
-| 49 | `report_date` | string | 0.0 | 134 | Analysis run label 'YYYY-MM-DD' (partition) | Verified |
+| 49 | `report_date` | string | 0.0 | 134 | Analysis run label 'YYYY-MM-DD' (2nd partition key, after experiment_id) | Verified |
 
 ---
 
@@ -796,12 +796,12 @@ The 150-experiment profile sample contains **no Bayesian experiments**. That is 
 - **Confidence:** Verified.
 
 ### `insert_utc_ts` - timestamp
-- **Meaning:** UTC time the report row was written. It matches the Hivemind report time (API `createdAt`) within minutes and is the reliable run time.
+- **Meaning:** UTC time the result was **published** to this table. The publisher sets it to the export time (`Timestamp.now(tz="utc")` in `hivemind_format_and_publish_experiment_result`), so it is not the analysis run time. In normal operation it lands 2–3 minutes after the Hivemind run (API `createdAt`) and works as a proxy; a delayed publish or a republish would not.
 - **Profile (scope):** 259,320 rows; null 0.0%; empty 0.0%; 3,105 distinct; min 2026-07-01 07:24:27.837549, max 2026-11-13 07:45:20.223162.
 - **Values:** Top: 2026-10-29 05:19:22.164071 421; 2026-10-27 05:11:51.691237 421; 2026-10-28 05:24:07.220889 421; … (one timestamp per experiment run).
 - **How to use / Traps:**
-  - MST run time = `DATEADD(hour,-7, MAX(insert_utc_ts))` per report_date.
-  - For "last report before rollout", compare it to `DATEADD(hour,-7, rollout_mst_ts)` (rollout_mst_ts is UTC).
+  - MST run-time proxy = `DATEADD(hour,-7, MIN(insert_utc_ts))` per report_date (first publish; a republish only moves `MAX`). More than one distinct value per report_date = republished.
+  - For "last report before rollout", compare it to `DATEADD(hour,-7, rollout_mst_ts)` (rollout_mst_ts is UTC). When the report is republished, published late, or within a few hours of the rollout, confirm with `get_experiment_analysis_history` `createdAt` (original run time).
   - Detect missing runs as gaps of more than 36 h between consecutive run times, not as skipped labels.
   - One report_date can span inserts from ~07:26 UTC that day to ~07:26 UTC the next (SQL 2026-11-10).
 - **Confidence:** Verified.
@@ -826,7 +826,7 @@ The 150-experiment profile sample contains **no Bayesian experiments**. That is 
 - **Confidence:** Verified.
 
 ### `report_date` - string
-- **Meaning:** Label of the Hivemind analysis run, `'YYYY-MM-DD'` STRING, used as the partition column. Runs execute around 20:30–00:30 MST with data through about the prior day. A run just after midnight carries the previous day's label.
+- **Meaning:** Label of the Hivemind analysis run, `'YYYY-MM-DD'` STRING, the second partition key (after `experiment_id`). Runs execute around 20:30–00:30 MST with data through about the prior day. A run just after midnight carries the previous day's label.
 - **Profile (scope):** 259,320 rows; null 0.0%; empty 0.0%; 134 distinct; length 10–10.
 - **Values:** Top: `2026-08-07` 2,724; `2026-08-05` 2,658; `2026-08-06` 2,638; `2026-08-10` 2,602.
 - **How to use / Traps:**

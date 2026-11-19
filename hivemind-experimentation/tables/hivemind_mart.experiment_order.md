@@ -2,23 +2,23 @@
 type: table
 entry_id: hivemind_mart.experiment_order
 table: hivemind_mart.experiment_order
-synonyms: [experiment_order, experiment orders, hivemind orders, experiment gcr by order]
+synonyms: [experiment_order, experiment orders, hivemind orders, experiment order lines, eo, experiment gcr by order]
 status: DETERMINISTIC
 lifecycle: active
 intents: [schema_lookup, column_lookup, partition_guidance]
 grain: one row per allocated user × order line per experiment_id per record_create_mst_date snapshot (non-buyers appear with order_id NULL)
-primary_key: []
+primary_key: [record_create_mst_date, experiment_id, allocation_id, order_id, row_id]
 partition_column: record_create_mst_date
 partition_filter_idiom: experiment_id = '<id>' AND record_create_mst_date = the single latest partition for that experiment (string 'YYYY-MM-DD'); never a range
 catalog_source: redshift_svv
 column_count: 20
 physical_column_count: 57
-alation_table_id: not_in_alation
-owner_team: not_in_alation
-owner_contact: not_in_alation
+alation_table_id: 6977950
+owner_team: Hivemind Team
+owner_contact: "#hivemind-support"
 schema_fetched: 2026-10-22
-last_updated: 2026-10-22
-verified_on: 2026-10-22
+last_updated: 2026-11-19
+verified_on: 2026-11-19
 ---
 
 # `hivemind_mart.experiment_order`
@@ -35,7 +35,9 @@ verified_on: 2026-10-22
 | `shopper_id` | STRING | Shopper id. The user key only when `experiment_user_identifier = 'shopper_id'`; 100% NULL on visitor-keyed experiments (expected, not a data gap). | shopper | no | — |
 | `visitor_guid` | STRING | Visitor id — the user key when `experiment_user_identifier = 'visitor_guid'` (most onsite tests). Filled on every row of visitor-keyed experiments. Do not COALESCE with shopper_id: logged-in visitors carry both and you would undercount. | visitor, visitor guid | no | — |
 | `experiment_user_identifier` | STRING | The id TYPE (which column is the user key), not an id. One value per experiment, filled on every row. User key = `CASE WHEN experiment_user_identifier = 'shopper_id' THEN shopper_id ELSE visitor_guid END`. | id type, keyed by | yes | `shopper_id`, `visitor_guid` |
-| `order_id` | STRING | Order id; NULL = allocated user with no order (~64% of rows on a typical onsite test). Keep those rows for the per-user denominator; count orders with `COUNT(DISTINCT order_id)`. | order | no | — |
+| `order_id` | STRING | Order id = `dna_approved.bill_line.bill_id`. NULL = allocated user with no order (~64% of rows on a typical onsite test). Keep those rows for the per-user denominator; count orders with `COUNT(DISTINCT order_id)`. | order, bill_id | no | — |
+| `row_id` | INTEGER | Order line, 0-based = `bill_line.bill_line_num`. `order_id` + `row_id` is unique within one partition (86,680 of 86,680 lines on recore_abn_gdexp_13936). | bill_line_num | no | `0`, `1` |
+| `allocation_id` | STRING | = `user_allocation_history.allocation_id` (100% match on the latest partition). | allocation | no | — |
 | `bucketed_mst_date` | DATE | Date the user was bucketed. | — | no | — |
 | `order_mst_date` | DATE | Order date. | — | no | — |
 | `product_pnl_line_name` | STRING | PnL product line (populated on all order rows; NULL on non-buyer rows — `COALESCE(..., '(none)')` when grouping). Cells with a handful of orders swing on one order; always show order counts. | product line | yes | `Domain Name Registration`, `MS Office 365`, `Domain Ownership Protection`, `Websites and Marketing`, `Commerce Enabled`, `Airo`, `Conversations`, `AI Credit`, `CnP Hosting`, `WordPress Managed Plans` (fine-grained — ~40 lines) |
@@ -72,13 +74,16 @@ verified_on: 2026-10-22
 | Column Group | Reason |
 |--------------|--------|
 | segment copies (`device_breakpoint_name`, `market_site`, `new_existing_customer_name`, `ip_country_name`, `customer_tenure_day_segment`, `domain_ownership_count`, `customer_type`) | segment cuts not in scope for this context (no significance, Hivemind adjustments missing) |
-| order detail (`row_id`, `allocation_id`, `pf_id`, `upgraded_pf_id`, `bundle_id`, `parent_bundle_id`, `item_tracking_code`, `purchase_path_name`, `point_of_purchase_name`, `crm_portfolio_type_name`, `order_region_2_name`, `order_visit_guid`, `order_mst_ts`, `bucketed_mst_ts`, `web_pro_*`, `c3_rep_department_name`, `dpp_order_flag`, `virtual_order_flag`, `domain_bulk_flag`, `new_acquisition_flag`, free-trial flags, `margin_gcr_usd_amt`, `monthly_recurring_revenue_usd_amt`, `original_product_pnl_new_renewal_name`, `product_pnl_group_name`, `product_pnl_category_name`, `product_pnl_version_name`, `product_name`, `scorecard_template_name`, `cln_create_utc_ts`) | not needed for committed use-cases; present on the physical table |
+| order detail (`pf_id`, `upgraded_pf_id`, `bundle_id`, `parent_bundle_id`, `item_tracking_code`, `purchase_path_name`, `point_of_purchase_name`, `crm_portfolio_type_name`, `order_region_2_name`, `order_visit_guid`, `order_mst_ts`, `bucketed_mst_ts`, `web_pro_*`, `c3_rep_department_name`, `dpp_order_flag`, `virtual_order_flag`, `domain_bulk_flag`, `new_acquisition_flag`, free-trial flags, `margin_gcr_usd_amt`, `monthly_recurring_revenue_usd_amt`, `original_product_pnl_new_renewal_name`, `product_pnl_group_name`, `product_pnl_category_name`, `product_pnl_version_name`, `product_name`, `scorecard_template_name`, `cln_create_utc_ts`) | not needed for committed use-cases; present on the physical table |
 
 ## Related Tables
 
 | Table | Join Keys | Cardinality | Join Type |
 |-------|-----------|-------------|-----------|
 | `hivemind_mart.experiment_metadata_snap` | `experiment_id` = `experiment_id` | many_to_one | INNER |
+| `hivemind_mart.user_allocation_history` | `allocation_id` = `allocation_id` | many_to_one | INNER |
+| `dna_approved.bill_line` | `order_id` = `bill_id` AND `row_id` = `bill_line_num` (bound `bill_modified_mst_date`) | one_to_one | LEFT — 2,000 of 2,000 sampled lines matched with equal `gcr_usd_amt` (2026-11-19) |
+| `dna_approved.product_billing` | `order_id` = `first_order_id` AND `row_id` = `first_row_id` (trial line → conversion line) | one_to_one | LEFT |
 
 ## Never Join
 
@@ -95,10 +100,16 @@ verified_on: 2026-10-22
 - `<last_bucket_date>` for the partition lookup = `TO_CHAR(last_user_bucket_mst_ts, 'YYYY-MM-DD')` from `experiment_metadata_snap`. Control cohort = `experiment_metadata_snap.baseline_cohort_id` (never infer from the name).
 - `experiment_user_identifier` is the id type, not an id. Count users on the id it names; `COALESCE(shopper_id, visitor_guid)` undercounts visitor-keyed experiments because logged-in visitors also carry a shopper_id.
 - Scans take 15–100 s per experiment even when filtered. This is a Spectrum table partitioned only by `record_create_mst_date`: any query without a literal date bound on it scans every partition and times out. Resolve the latest partition in its own step (bounded by the last bucketing date), then query that one literal partition.
+- **Partitions stop 0–2 days after the last bucketing, but not always** — some experiments keep receiving partitions for weeks. Never infer the latest partition from dates; take the bounded `MAX(record_create_mst_date)`. Orders after the last partition are not in the table; for longer post-period windows use `dna_approved.bill_line`.
+- **The final day of orders is usually missing**, because the last partition lands ~1 day after the last bucketing. The final Hivemind scorecard report cannot be rebuilt exactly from this table.
+- **Check the user population against `user_allocation_history`** before trusting a join: on the experiments used here they match exactly (recore_abn_gdexp_13936: 190,324 = 190,324), but a long-running visitor-keyed experiment has been seen with more visitors here than allocations.
+- **No negative GCR rows** (0 on recore_abn_gdexp_13936, 2026-11-19). Refunds are not reversals — see `refund_flag`.
+- **`customer_type` is NULL on order rows** (100% of 86,680 order lines on recore_abn_gdexp_13936). For new vs existing customer use `bill_line.customer_type_name` / `new_acquisition_flag`.
+- **Trial conversions are partly missing**: conversion orders placed without the user's visit are not attributed; recover them through `dna_approved.product_billing`.
 
 ## ⚠️ **OWNER INPUT NEEDED**
 
-These definitions are **not clear** and must be filled in by a Hivemind data owner: `upgraded_pf_id` (OQ-EO-01); `margin_gcr_usd_amt` (OQ-EO-02); `new_acquisition_flag` (OQ-EO-03); `virtual_order_flag` (OQ-EO-04); `product_free_trial_flag / product_free_trial_conversion_flag` (OQ-EO-05); `dpp_order_flag` (OQ-EO-06); `domain_bulk_flag` (OQ-EO-07); `bundle_id vs parent_bundle_id` (OQ-EO-08); `segment values: customer_type 'Not Evaluated', product_pnl_group/category 'NA', market_site 'uk-uk', device 'Other', 'Multiple' in device / market / country` (OQ-EO-09); `customer_tenure_day_segment` (OQ-EO-10); `monthly_recurring_revenue_usd_amt` (OQ-EO-11); `*_mst_* timestamp columns` (OQ-EO-12). Full questions are in `data-dictionary/hivemind_mart.experiment_order.dictionary.md`. If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
+These definitions are **not clear** and must be filled in by a Hivemind data owner: `upgraded_pf_id` (OQ-EO-01); `margin_gcr_usd_amt` (OQ-EO-02); `new_acquisition_flag` (OQ-EO-03); `virtual_order_flag` (OQ-EO-04); `product_free_trial_flag / product_free_trial_conversion_flag` (OQ-EO-05); `dpp_order_flag` (OQ-EO-06); `domain_bulk_flag` (OQ-EO-07); `bundle_id vs parent_bundle_id` (OQ-EO-08); `segment values: customer_type 'Not Evaluated', product_pnl_group/category 'NA', market_site 'uk-uk', device 'Other', 'Multiple' in device / market / country` (OQ-EO-09); `customer_tenure_day_segment` (OQ-EO-10); `monthly_recurring_revenue_usd_amt` (OQ-EO-11); `*_mst_* timestamp columns` (OQ-EO-12). Each ID is an open question to the Hivemind data owners (#hivemind-support); the full question list is in the PR that added this section. If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
 
 ## Provenance & Gaps
 
@@ -107,4 +118,4 @@ These definitions are **not clear** and must be filled in by a Hivemind data own
 | columns | redshift_svv (describe_table 2026-10-22) | populated |
 | cumulative partition behaviour | execute_query 2026-10-22 (GCR rises monotonically by partition) | populated |
 | winsorization bounds | Commercial OS API only | not_in_alation |
-| owner | — | not_in_alation |
+| owner | Alation Business Context (Hivemind Team, #hivemind-support) | populated |

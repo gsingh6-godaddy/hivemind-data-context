@@ -3,11 +3,12 @@ type: use-case
 entry_id: experimentation-hm-did-it-work
 products: [experimentation]
 pnl_lines: []
-intents: [hm_verdict, hm_significance_history, hm_readout]
+intents: [hm_verdict]
 status: DETERMINISTIC
 historical_question_count: 0
-last_updated: 2026-11-13
+last_updated: 2026-11-19
 sources:
+  alation_query_ids: []
   governed_articles: [521, 439]
 methodology:
   authority: pattern_doc
@@ -15,7 +16,7 @@ methodology:
   refresh: "daily (~D-1)"
 derived_from: []
 supersedes: null
-verified_on: 2026-10-22
+verified_on: 2026-11-19
 notes:
   - "Merged 2026-11-13 from Path A of experimentation-hm-did-it-work, -significance-history and -readout (SQL unchanged)."
   - "Single-experiment lookups: do not filter experiment_type_enum, but report it and warn if it is not A/B."
@@ -34,6 +35,7 @@ notes:
 | "Full readout", "what was tested, who owns it, when did it run, what did the scorecard show", "hypothesis, owners, dates, all metrics" | **Path C — Readout** (includes the Path A verdict rows) |
 | Money, iGCR, $ per day, product-line GCR | not here, use experimentation-hm-whats-it-worth |
 | "Should we roll out?", guardrail harm when none are configured, post-rollout durability, segment winners | **decline** (see Out of scope) |
+| Scorecard lookups with no single experiment in scope, or the Hivemind API failed / "no scorecard data" | not here, use experimentation-scorecard (API-failure probes) |
 
 **Timezone rule (applies to every path):** `rollout_mst_ts` holds the Hivemind rolloutDate as a **UTC** instant despite its name (verified against `get_experiment_by_id` rolloutDate on 10 experiments, 2026-11-13). Always use `DATEADD(hour, -7, rollout_mst_ts)` as the MST rollout time, label times you show as MST, and compare report run times (`insert_utc_ts` − 7h) to the converted value. A value of exactly 00:00:00 UTC is a date-only rollout = 17:00 MST the previous day.
 
@@ -53,6 +55,7 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
   2. For each arm × decision metric: control value, treatment value, lift (as %), p-value, alpha, significant yes/no, analysis method (`fixed` / `sequential`) and analysis type.
   3. Compare `latest_stats_call` with the declared result. If they disagree, say so explicitly and give the likely reason (see Gotchas: do-no-harm tests, post-rollout reruns, multi-arm tests where only one arm moved, sequential boundary not crossed, decision metric changed, analysis skipped).
   4. If `bigger_is_better_flag` makes a direction look odd (e.g. an opt-out rate configured as bigger-is-better), report the raw direction and the flag; do not reinterpret.
+  5. **If `latest_report_after_rollout = 'Y'`**, say the latest report is a post-rollout rerun: the decision stats still use the originally bucketed users and stand, but any sample-ratio (SRM) warning or `OverallHealth` result on that report is spurious (it is checked against the new 100/0 split) and must be ignored. Give the last report before rollout beside it (Path B anchor) if the user cares about the pre-rollout read.
 - **Bayesian branch**: if `analysis_type = 'bayesian'`, p-value, `metric_relative_delta` and `alpha` are NULL. Report `metric_pbest` (probability treatment is best) and `credible_interval` instead and do not call it "significant" / "not significant" in the frequentist sense.
 - **SQL**:
   ```sql
@@ -120,10 +123,10 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
   If the query returns one row with NULL `report_date`, the experiment has no decision-metric rows (empty `decision_metric_id_list`, or analysis never ran) — say so; do not fall back to informative metrics as if they were the verdict.
 
 ### Path B — Significance history  _(Decision-metric report history anchored to rollout)_
-- **Source tables**: `hivemind_mart.analysis_result_cln` (daily reports), `hivemind_mart.experiment_metadata_snap` (`rollout_mst_ts`, real start/end, declared result)
+- **Source tables**: `hivemind_mart.analysis_result_cln` (daily reports), `hivemind_mart.experiment_metadata_snap` (rollout time, real start/end, declared result)
 - **Definition**: For each decision metric × treatment arm, the sequence of (`metric_relative_delta`, `metric_pvalue`, `metric_significance_flag`) across `report_date`s up to the anchor report, restricted to the anchor report's `analysis_type` and `analysis_method_used`.
 - **Time anchor**:
-  - `rollout_mst_ts` present and on/after `first_user_bucket_mst_ts` → last report whose run time (`insert_utc_ts` − 7h, MST) is ≤ the MST rollout time `DATEADD(hour, -7, rollout_mst_ts)` (the column is UTC — see the timezone rule).
+  - `rollout_mst_ts` present and on/after `first_user_bucket_mst_ts` → last report whose first publish time (`MIN(insert_utc_ts)` − 7h, MST) is ≤ the MST rollout time `DATEADD(hour, -7, rollout_mst_ts)` (the column is UTC — see the timezone rule). `insert_utc_ts` is when the result was **published**, not when the analysis ran; it is a proxy for the run time (see the Path B gotcha **Publish time vs run time**).
   - otherwise → last `report_date` ≤ `last_user_bucket_mst_ts` + 1 day (real end, R2). Never `ended_at_mst_ts` or `end_mst_date`.
 - **Grain**: Step 1 one row per (report_date, decision metric, treatment arm); Step 2 one row per (decision metric, treatment arm).
 - **Key filters**: `metric_category = 'decision'`; all 8 segment columns = `'ALL'`; `SELECT DISTINCT`; hash-stripped metric id; `cohort_id <> control_cohort`.
@@ -133,7 +136,7 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
   3. History (same method): reports available vs calendar days spanned, number of significant reports, first significant report, significance flips, sign flips, last time it lost significance.
   4. If `n_methods_in_life > 1`, say the method switched and summarise the other-method history separately from the detail query (never as one series). When the anchor method has only one or two reports (a switch on the final report is common), the Step 2 summary cannot show flicker on its own — always run Step 1 and base the flicker answer on the longer other-method series. Step 1 can return more rows than the results preview shows; aggregate it (count significant reports, first/last significant date, flips) rather than reading rows by eye.
   5. Always qualify with "on the reports available" — gaps exist.
-  6. **Flicker needs a complete run series.** Count report-date gaps between the first report and the anchor (`missing_days_before` in Step 1, or `calendar_days_spanned − n_reports_available`). If there are gaps, never answer "it did not flicker": say "no flicker on the N reports in Redshift; D days have no report in Redshift (some may never have run), so flicker cannot be ruled out — confirm with Hivemind `get_experiment_analysis_history`". Do not assert the gap days were real runs, and do not assert they were not. Report flips from Redshift only as a lower bound ("at least N significance flips"). Never write "never lost significance", "stayed significant throughout" or "the missing run may not have happened" when there are gaps. Find gaps from **run times, not report_date labels**: a gap is a row with `run_gap_flag = 'RUN GAP'` (more than 36 h since the previous run). Labels can hide or invent gaps — a run that executes just after midnight carries the previous day's label (e.g. label 2026-09-29 holding a 2026-09-30 00:26 MST run), so a skipped label is not necessarily a missing run, and a missing run can sit under consecutive labels. Name each gap as "no run in Redshift between <prev_run_mst_ts> and <run_mst_ts> MST" and say a run in that window may have changed significance.
+  6. **Flicker needs a complete run series.** Count report-date gaps between the first report and the anchor (`missing_days_before` in Step 1, or `calendar_days_spanned − n_reports_available`). If there are gaps, never answer "it did not flicker": say "no flicker on the N reports in Redshift; D days have no report in Redshift (some may never have run), so flicker cannot be ruled out — confirm with Hivemind `get_experiment_analysis_history`". Do not assert the gap days were real runs, and do not assert they were not. Report flips from Redshift only as a lower bound ("at least N significance flips"). Never write "never lost significance", "stayed significant throughout" or "the missing run may not have happened" when there are gaps. Find gaps from **run times, not report_date labels**: a gap is a row with `run_gap_flag = 'RUN GAP'` (more than 36 h since the previous run). Labels can hide or invent gaps — a run that executes just after midnight carries the previous day's label (e.g. label 2026-09-29 holding a 2026-09-30 00:26 MST run), so a skipped label is not necessarily a missing run, and a missing run can sit under consecutive labels. Name each gap as "no run in Redshift between <prev_run_mst_ts> and <run_mst_ts> MST" and say a run in that window may have changed significance. **Headline rule:** when any `RUN GAP` falls between the first significant report and the anchor, the headline must not say or imply "never flickered", "no flicker" or "never lost significance" — not even as the first clause before a caveat. Lead with "Significant at the anchor; flicker unknown — Redshift is missing runs inside the significant stretch" and give the Redshift flip count only as "at least N". Redshift alone cannot see runs that never loaded, so the complete flip count needs Hivemind `get_experiment_analysis_history`.
   8. **Narrate direction from the full Step 1 series.** When you describe when the lift was positive or negative, take the date spans from the full Step 1 daily rows (first and last report of each same-sign stretch), not from a filtered or significance-only query.
   7. **Say which rollout time you anchored on**, in MST. If the UTC value is exactly 00:00:00 (date-only), the real rollout time is unknown within that MST day: name the anchor run and the run before it, and say the anchor would move one run earlier if rollout happened before the last run.
 - **SQL — Step 1, daily detail** (all methods, flagged):
@@ -154,7 +157,14 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
       AND customer_tenure_day_segment = 'ALL' AND domain_ownership_count = 'ALL' AND customer_type = 'ALL' AND market_sub_region = 'ALL'
   ),
   report_runs AS (
-    SELECT report_date, COALESCE(DATEADD(hour, -7, MAX(insert_utc_ts)), TO_DATE(report_date, 'YYYY-MM-DD')) AS run_mst_ts
+    -- insert_utc_ts is the PUBLISH time (the publisher stamps now() on export), used as a proxy for the run time.
+    -- First publish (MIN) so a later republish cannot move a report past the rollout; flag republished / late reports.
+    SELECT report_date,
+           COALESCE(DATEADD(hour, -7, MIN(insert_utc_ts)), TO_DATE(report_date, 'YYYY-MM-DD')) AS run_mst_ts,
+           COUNT(DISTINCT insert_utc_ts) AS n_publishes,
+           CASE WHEN COUNT(DISTINCT insert_utc_ts) > 1 THEN 'REPUBLISHED'
+                WHEN DATEADD(hour, -7, MIN(insert_utc_ts)) > DATEADD(hour, 36, TO_DATE(report_date, 'YYYY-MM-DD')) THEN 'LATE PUBLISH'
+                ELSE '' END AS publish_flag
     FROM hivemind_mart.analysis_result_cln
     WHERE experiment_id = '<experiment_id>' AND metric_category = 'decision'
     GROUP BY report_date
@@ -175,7 +185,8 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
            LAG(SIGN(d.metric_relative_delta)) OVER (PARTITION BY d.metric_base, d.cohort_id, d.analysis_type, d.analysis_method_used ORDER BY d.report_date) AS prev_sign,
            LAG(d.metric_significance_flag) OVER (PARTITION BY d.metric_base, d.cohort_id, d.analysis_type, d.analysis_method_used ORDER BY d.report_date) AS prev_sig,
            LAG(d.report_date) OVER (PARTITION BY d.metric_base, d.cohort_id, d.analysis_type, d.analysis_method_used ORDER BY d.report_date) AS prev_report_date,
-           LAG(r.run_mst_ts) OVER (PARTITION BY d.metric_base, d.cohort_id, d.analysis_type, d.analysis_method_used ORDER BY d.report_date) AS prev_run_mst_ts
+           LAG(r.run_mst_ts) OVER (PARTITION BY d.metric_base, d.cohort_id, d.analysis_type, d.analysis_method_used ORDER BY d.report_date) AS prev_run_mst_ts,
+           r.publish_flag
     FROM dec d LEFT JOIN report_runs r ON r.report_date = d.report_date
     WHERE d.cohort_id <> d.control_cohort
   )
@@ -189,7 +200,7 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
          CASE WHEN DATEDIFF(minute, h.prev_run_mst_ts, h.run_mst_ts) > 36 * 60 THEN 'RUN GAP' ELSE '' END AS run_gap_flag,
          CASE WHEN h.prev_sign IS NOT NULL AND h.prev_sign <> 0 AND SIGN(h.metric_relative_delta) <> 0 AND SIGN(h.metric_relative_delta) <> h.prev_sign THEN 'SIGN FLIP' ELSE '' END AS sign_flip,
          CASE WHEN h.prev_sig IS NOT NULL AND h.metric_significance_flag <> h.prev_sig THEN CASE WHEN h.metric_significance_flag THEN 'became significant' ELSE 'lost significance' END ELSE '' END AS significance_flip,
-         h.metric_warning
+         h.publish_flag, h.metric_warning
   FROM hist h CROSS JOIN anchor_report a CROSS JOIN anchor_method am
   ORDER BY h.metric_base, h.cohort_id, h.report_date
   LIMIT 500
@@ -212,7 +223,14 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
       AND customer_tenure_day_segment = 'ALL' AND domain_ownership_count = 'ALL' AND customer_type = 'ALL' AND market_sub_region = 'ALL'
   ),
   report_runs AS (
-    SELECT report_date, COALESCE(DATEADD(hour, -7, MAX(insert_utc_ts)), TO_DATE(report_date, 'YYYY-MM-DD')) AS run_mst_ts
+    -- insert_utc_ts is the PUBLISH time (the publisher stamps now() on export), used as a proxy for the run time.
+    -- First publish (MIN) so a later republish cannot move a report past the rollout; flag republished / late reports.
+    SELECT report_date,
+           COALESCE(DATEADD(hour, -7, MIN(insert_utc_ts)), TO_DATE(report_date, 'YYYY-MM-DD')) AS run_mst_ts,
+           COUNT(DISTINCT insert_utc_ts) AS n_publishes,
+           CASE WHEN COUNT(DISTINCT insert_utc_ts) > 1 THEN 'REPUBLISHED'
+                WHEN DATEADD(hour, -7, MIN(insert_utc_ts)) > DATEADD(hour, 36, TO_DATE(report_date, 'YYYY-MM-DD')) THEN 'LATE PUBLISH'
+                ELSE '' END AS publish_flag
     FROM hivemind_mart.analysis_result_cln
     WHERE experiment_id = '<experiment_id>' AND metric_category = 'decision'
     GROUP BY report_date
@@ -310,15 +328,16 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
       AND customer_tenure_day_segment = 'ALL' AND domain_ownership_count = 'ALL' AND customer_type = 'ALL' AND market_sub_region = 'ALL'
   ),
   latest AS (SELECT MAX(report_date) AS report_date FROM res),
-  ranked AS (
+  -- Grain = (metric_category, metric_base, cohort_id). A metric listed as both guardrail and informative keeps BOTH rows:
+  -- each category has its own test (guardrail one-sided, others two-sided), so p-values can differ.
+  -- Only rows that are identical across every result column are collapsed (SELECT DISTINCT in res).
+  scored AS (
     SELECT r.*,
-           ROW_NUMBER() OVER (PARTITION BY r.metric_base, r.cohort_id
-                              ORDER BY CASE r.metric_category WHEN 'decision' THEN 1 WHEN 'guardrail' THEN 2 ELSE 3 END) AS category_rank,
-           COUNT(*) OVER (PARTITION BY r.metric_base, r.cohort_id) AS n_dup_rows
+           COUNT(*) OVER (PARTITION BY r.metric_category, r.metric_base, r.cohort_id) AS n_dup_rows
     FROM res r JOIN latest l ON r.report_date = l.report_date
   ),
   ctrl AS (
-    SELECT metric_base, metric_value AS control_value FROM ranked WHERE cohort_id = control_cohort AND category_rank = 1
+    SELECT DISTINCT metric_category, metric_base, metric_value AS control_value FROM scored WHERE cohort_id = control_cohort
   )
   SELECT t.report_date, t.metric_category, t.metric_base, t.label, t.cohort_id AS treatment_cohort, t.control_cohort,
          t.analysis_type, t.analysis_method_used, t.alpha, c.control_value, t.metric_value AS treatment_value,
@@ -332,24 +351,24 @@ Shared rules for all paths: overall rows only (all 8 segment columns = 'ALL'), S
            ELSE 'not significant'
          END AS stat_read,
          t.n_dup_rows, t.metric_warning
-  FROM ranked t LEFT JOIN ctrl c ON c.metric_base = t.metric_base
-  WHERE t.category_rank = 1 AND t.cohort_id <> t.control_cohort
+  FROM scored t LEFT JOIN ctrl c ON c.metric_category = t.metric_category AND c.metric_base = t.metric_base
+  WHERE t.cohort_id <> t.control_cohort
   ORDER BY CASE t.metric_category WHEN 'decision' THEN 1 WHEN 'guardrail' THEN 2 ELSE 3 END, t.metric_base, t.cohort_id
   LIMIT 500
   ```
-  `metric_base` is already hash-stripped; show it (and `label`) rather than raw `metric_id`.
+  `metric_base` is already hash-stripped; show it (and `label`) rather than raw `metric_id`. One row per (category, metric, treatment arm): a metric configured as both guardrail and informative appears twice, once per category, each with its own p-value. `n_dup_rows` > 1 means the same (category, metric, arm) still has more than one distinct result row on that report — report it rather than picking one.
 
 ## Out of scope (decline)
 
 Decline these even when the data looks like it could answer them: say what cannot be answered, why, and where to go instead. Never invent a number.
 
 ### For Path A (Verdict)
-- **"Should we roll out / ship it?"** — a recommendation is a judgment (business context, guardrails, cost, strategy). Report the stats and the declared result; the decision belongs to the experiment owner / rollout process.
+- **"Should we roll out / ship it?"** — a recommendation is a judgment (business context, guardrails, cost, strategy). Report the stats and the declared result; the decision belongs to the experiment owner / rollout process. For ship criteria and the sequential rollout framework, route to experimentation-rollout-framework.
 - **"Did it hurt any guardrails?" when `guardrail_metric_id_list` is empty** — no guardrails were configured, so there is no guardrail verdict. Say so; informative metrics may be listed via Path C of experimentation-hm-did-it-work, but they are not guardrails and should not be presented as a harm/no-harm check.
 - **Did the lift hold after rollout / durability** — Commercial OS post-rollout tooling (`get_commercial_os_post_rollout_metrics`), not this table.
-- **Dollar impact / iGCR** — `annualization_value` (governed iGCR, Alation doc #521) lives in a separate entry; do not convert the lift into money here.
+- **Dollar impact / iGCR** — governed iGCR and $ per day are experimentation-hm-whats-it-worth; do not convert the lift into money here.
 - **Was it significant before rollout / did it flicker** — Path B of experimentation-hm-did-it-work.
-- **Segment-level winners** — segment rows exist but segment deltas are not tested for treatment-effect differences; out of scope here.
+- **Segment-level winners** — segment rows exist but segment deltas are not tested for treatment-effect differences; out of scope here (segment breakdowns: experimentation-segmentation).
 
 ### For Path B (Significance history)
 - **Did the lift hold after rollout / durability** — Commercial OS post-rollout metrics (`get_commercial_os_post_rollout_metrics`). Post-rollout reports in `analysis_result_cln` are reruns of the experiment window, not post-rollout measurement.
@@ -359,11 +378,11 @@ Decline these even when the data looks like it could answer them: say what canno
 - **Should we roll out** — judgment, see Path A of experimentation-hm-did-it-work.
 
 ### For Path C (Readout)
-- **Money / iGCR / "how much did it make"** — governed iGCR is `annualization_value` (Alation doc #521, discount already applied, per `annualization_type_enum`) and belongs to the iGCR entry; never convert scorecard lifts to dollars here and never re-discount.
+- **Money / iGCR / "how much did it make"** — governed iGCR is `annualization_value` (Alation doc #521, discount already applied, per `annualization_type_enum`) and belongs to experimentation-hm-whats-it-worth; never convert scorecard lifts to dollars here and never re-discount.
 - **Team breakdowns or team rankings** — `team_name` is one unreliable free-text label per experiment (35%+ NULL, spelling drift). Show it as entered; do not group by it.
 - **Should we roll out** — judgment; see Path A of experimentation-hm-did-it-work for the factual verdict.
 - **Significance over time / before rollout** — Path B of experimentation-hm-did-it-work.
-- **SRM / sample health** — health uses a different report rule (last report ≤ real end, ignoring 100/0 reruns); not this entry.
+- **SRM / sample health** — health uses a different report rule (last report ≤ real end, ignoring 100/0 reruns); route to experimentation-srm-diagnosis.
 - **Readout slides, Slack announcement, approver, who clicked rollout** — Hivemind UI / API (`get_experiment_by_id`), not in Redshift.
 
 ## Gotchas
@@ -380,12 +399,13 @@ Decline these even when the data looks like it could answer them: say what canno
 - **`relative_confidence_interval` can be degenerate** (e.g. ±600% on a renewal-rate metric while p < alpha). Do not judge significance from the CI string; use the flag.
 - **`metric_relative_delta` is rounded to 3 decimals** in Redshift; the Hivemind API has 5. Quote lifts to 0.1pp.
 - **`bigger_is_better_flag` is metric configuration and can be wrong** (an opt-out rate configured as bigger-is-better). `stat_read` follows the flag; mention the raw direction when it looks odd.
-- **`report_date` is a run label, not the data end date.** The run usually happens late evening MST of `report_date` (or just after midnight) and covers data through about the prior day; `insert_utc_ts` is the run time.
+- **`report_date` is a run label, not the data end date.** The run usually happens late evening MST of `report_date` (or just after midnight) and covers data through about the prior day; `insert_utc_ts` is when the result was published (a proxy for the run time — see Path B **Publish time vs run time**).
 - **Hivemind `get_experiment_analysis` returns the same latest report**; if the API errors, that does not prove the warehouse has no data — run this SQL.
 
 ### Path B — Significance history
 - **Gaps are real**: some Hivemind runs never land in Redshift and some days were never run at all. On validation, Redshift was missing 0–5 run-days per experiment versus the API, and a missing run hid a real flicker (significant → not significant → significant). Report counts "on the reports available" and do not claim "never flickered" without that caveat.
-- **Report the run time, not just the label.** `report_date` is a run label; the run usually happens late evening MST that day (or just after midnight) and covers data through about the prior day. `insert_utc_ts` is the run time (UTC). Rollout timestamps are a mix of midnight-only dates and full timestamps, so compare run time to `rollout_mst_ts`, not dates.
+- **Report the run time, not just the label.** `report_date` is a run label; the run usually happens late evening MST that day (or just after midnight) and covers data through about the prior day. Rollout timestamps are a mix of midnight-only dates and full timestamps, so compare the run time to `rollout_mst_ts`, not dates.
+- **Publish time vs run time.** `insert_utc_ts` is the time the publisher exported the result (`Timestamp.now(tz="utc")` in `hivemind_format_and_publish_experiment_result`), not the analysis run time. On validation (2026-11-19: 118 report_dates across 3 experiments, 2026-07-27 to 2026-10-13, each checked against Hivemind `get_experiment_analysis_history` `createdAt`) every report_date had exactly one publish, 1.6–3.0 minutes after the run, so it is a reliable proxy **in normal operation**. A delayed publish or a republish would break that: the SQL uses the first publish (`MIN`) and marks `REPUBLISHED` / `LATE PUBLISH` reports. When the anchor report is flagged, or its run time is within a few hours of the rollout, confirm the anchor against `get_experiment_analysis_history` `createdAt` (the original run time) and say the pre-rollout conclusion is based on publish time.
 - **Method switches** (`sequential` → `fixed`, typically on the final report) break the series. Never compute flips across methods; the anchor's method may have only one report.
 - **Sequential p-values** are always-valid and stay high until the boundary is crossed; a `sequential` p of ~0.9 at the end means no conclusion, and early "significant" sequential reports that later lose significance are a genuine flicker.
 - **Decision metric can change mid-life** (e.g. `new_purchase_conversion` for the first reports, then `new_purchase_gcr_amt`). The history is per metric; the current decision list is `decision_metric_id_list` in the snapshot.

@@ -5,20 +5,20 @@ table: hivemind_mart.experiment_metadata_snap
 synonyms: [experiment_metadata_snap, hivemind experiments, hivemind experiment registry, experiment registry, experiment metadata]
 status: DETERMINISTIC
 lifecycle: active
-intents: [schema_lookup, column_lookup, experiment_lookup]
+intents: [schema_lookup, column_lookup, experiment_lookup, experiment_registration_check]
 grain: one row per experiment_id (current state, refreshed daily ~D-1)
 primary_key: [experiment_id]
 partition_column: null
 partition_filter_idiom: no partition; full table is ~24k rows and scans in seconds
 catalog_source: redshift_svv
 column_count: 45
-physical_column_count: 73
+physical_column_count: 74
 alation_table_id: 6987788
 owner_team: not_in_alation
 owner_contact: not_in_alation
 schema_fetched: 2026-10-22
-last_updated: 2026-10-22
-verified_on: 2026-10-22
+last_updated: 2026-11-19
+verified_on: 2026-11-19
 ---
 
 # `hivemind_mart.experiment_metadata_snap`
@@ -116,10 +116,14 @@ None known.
 - `status_enum` is not a reliable portfolio status; `released_flag` does not mean the treatment shipped.
 - `srm_flag` reflects the latest report, which can be a post-rollout rerun — recheck SRM from analysis_result_cln.
 - `annualization_value` is already discounted; Commercial OS "annualized GCR" is a different, undiscounted number. A few non-win rows (inconclusive / loss / 'issue with experiment', or deciding cohort 'ineligible') also carry a value — portfolio iGCR sums must filter `rollout_decision_enum = 'win'`.
+- **`status_enum` is NULL on most rows** (18,688 of 25,365 on 2026-11-19; 9,159 of 12,245 A/B rows). `WHERE status_enum IS NOT NULL` silently drops most registered experiments.
+- **Feature flags share this table**: 923 rows with `experiment_id ILIKE 'ff-%'`. Exclude them for product-experiment questions.
+- **Columns that do not exist**: `owner_ad_group` (use `experiment_owner_id_list`, LDAP user ids), `start_date` / `end_date` (use `start_mst_date` / bucket timestamps).
+- **Two Alation entries**: 6987788 is the Redshift copy; 6622221 is the Lake (Prod) copy. Same schema; validate before using the Prod copy.
 
 ## ⚠️ **OWNER INPUT NEEDED**
 
-These definitions are **not clear** and must be filled in by a Hivemind data owner: `additional_deciding_metrics_id_list` (OQ-MS-01); `ended_at_mst_ts` (OQ-MS-02); `opportunities_text` (OQ-MS-03); `badging_mst_ts / automated_conclusion_mst_ts` (OQ-MS-04); `annualization_trigger_metric_type_enum` (OQ-MS-05); `sig_lift_informative_metric_id_list / sig_loss_informative_metric_id_list` (OQ-MS-06); `trigger_property_name_text / trigger_property_value_text` (OQ-MS-07); `annualization_value_prorated, first_report_generated_mst_ts, informative_metrics_list, cln_create_utc_ts` (OQ-MS-08); `experiment_type_enum = 'PRE-POST-STANDALONE'` (OQ-MS-09); `status_enum = 'released' vs 'rolled out'` (OQ-MS-10); `analysis_type values 'revenue_impact', 'User Interaction', 'conversion_rate_analysis'` (OQ-MS-11); `experiment_classification_enum legacy values: 'Protect my Business', 'Big Swing', 'One System', 'Seamless Experience', 'Airo'` (OQ-MS-12); `business_unit_name values 'FORGE', 'GDI', 'Midas', 'FOS', 'Domains', 'Domain Investors', and other small BUs` (OQ-MS-13); `rollout_decision_enum = 'issue with experiment'` (OQ-MS-14); `traffic_type_enum non-web id types (care_ucid_jomax_id, care_conversation_id, resource_id, billing_cycle_id, auction_id, payment_id, subscription_lifetime_id)` (OQ-MS-15); `physical column count` (OQ-MS-16). Full questions are in `data-dictionary/hivemind_mart.experiment_metadata_snap.dictionary.md`. If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
+These definitions are **not clear** and must be filled in by a Hivemind data owner: `additional_deciding_metrics_id_list` (OQ-MS-01); `ended_at_mst_ts` (OQ-MS-02); `opportunities_text` (OQ-MS-03); `badging_mst_ts / automated_conclusion_mst_ts` (OQ-MS-04); `annualization_trigger_metric_type_enum` (OQ-MS-05); `sig_lift_informative_metric_id_list / sig_loss_informative_metric_id_list` (OQ-MS-06); `trigger_property_name_text / trigger_property_value_text` (OQ-MS-07); `annualization_value_prorated, first_report_generated_mst_ts, informative_metrics_list, cln_create_utc_ts` (OQ-MS-08); `experiment_type_enum = 'PRE-POST-STANDALONE'` (OQ-MS-09); `status_enum = 'released' vs 'rolled out'` (OQ-MS-10); `analysis_type values 'revenue_impact', 'User Interaction', 'conversion_rate_analysis'` (OQ-MS-11); `experiment_classification_enum legacy values: 'Protect my Business', 'Big Swing', 'One System', 'Seamless Experience', 'Airo'` (OQ-MS-12); `business_unit_name values 'FORGE', 'GDI', 'Midas', 'FOS', 'Domains', 'Domain Investors', and other small BUs` (OQ-MS-13); `rollout_decision_enum = 'issue with experiment'` (OQ-MS-14); `traffic_type_enum non-web id types (care_ucid_jomax_id, care_conversation_id, resource_id, billing_cycle_id, auction_id, payment_id, subscription_lifetime_id)` (OQ-MS-15); `physical column count` (OQ-MS-16). Each ID is an open question to the Hivemind data owners (#hivemind-support); the full question list is in the PR that added this section. If a question depends on one of them, answer "definition not confirmed by the Hivemind owners" — do not guess.
 
 ## Provenance & Gaps
 

@@ -5,11 +5,12 @@ products: [experimentation]
 pnl_lines: []
 metric_family: gcr
 metric_variant: igcr
-intents: [hm_igcr_lookup, hm_daily_dollar_impact, hm_product_line_gcr]
+intents: [hm_igcr_lookup]
 status: DETERMINISTIC
 historical_question_count: 0
-last_updated: 2026-11-13
+last_updated: 2026-11-19
 sources:
+  alation_query_ids: []
   governed_articles: [521, 439]
 methodology:
   authority: pattern_doc
@@ -17,7 +18,7 @@ methodology:
   refresh: "daily (~D-1)"
 derived_from: []
 supersedes: null
-verified_on: 2026-10-22
+verified_on: 2026-11-19
 notes:
   - "Merged 2026-11-13 from Path A of experimentation-hm-whats-it-worth, -daily-dollar-impact and -product-line-gcr (SQL unchanged)."
   - "annualization_value is the governed iGCR (Alation doc #521 / #439): discount factor and seasonality mix already applied."
@@ -126,7 +127,7 @@ Shared rules: annualization_value is the governed iGCR with the discount already
   - governed iGCR per day = `annualization_value` / 365 (discounted, seasonality-adjusted — doc #521)
 - **Metric variant**: igcr (see `metric-families/gcr.md`)
 - **Time anchor**: `report_date` = latest report that has rows for the chosen metric (R3); `duration_day_value` for the per-day divisor
-- **Grain**: one row per treatment cohort vs control
+- **Grain**: one row per treatment cohort vs control **per metric category** (a target metric configured as both guardrail and informative returns one row per category; use the row whose category matches how the experiment configured it — decision first, else guardrail)
 - **Metric choice (in order)**: 1) the metric the user names (`'<metric_id>'`, bare id; pass `''` if none); 2) the governed annualized metric (`annualized_metric_definition_id`); 3) decision metrics whose `label` contains "GCR". Only $-per-user metrics (label "GCR", receipts) give a dollar answer.
 - **Key filters**: all 8 segment columns = 'ALL' (R4), `SELECT DISTINCT` (duplicate grains), metric id compared on `REGEXP_REPLACE(metric_id, '_[0-9a-f]{32}$', '')` (R5), treatment rows = `cohort_id <> control_cohort` (R6).
 - **SQL**:
@@ -182,7 +183,13 @@ Shared rules: annualization_value is the governed iGCR with the discount already
              t.metric_delta AS metric_delta_rounded_3dp,
              t.metric_pvalue, t.metric_significance_flag, t.alpha, t.metric_pbest, t.credible_interval
       FROM metric_rows t
-      JOIN metric_rows c ON c.metric_id_bare = t.metric_id_bare AND c.cohort_id = t.control_cohort
+      -- Match the full analysis identity: same metric AND same category (and same method/type on that report).
+      -- A metric can be both guardrail and informative; without category each treatment row joins both control rows.
+      JOIN metric_rows c ON c.metric_id_bare = t.metric_id_bare
+                        AND c.metric_category = t.metric_category
+                        AND c.analysis_method_used = t.analysis_method_used
+                        AND c.analysis_type = t.analysis_type
+                        AND c.cohort_id = t.control_cohort
       WHERE t.cohort_id <> t.control_cohort
   )
   SELECT
@@ -215,12 +222,12 @@ Shared rules: annualization_value is the governed iGCR with the discount already
 - **What it measures**: the incremental $ per day if the treatment had been shown to all of the experiment's eligible traffic, at the traffic rate observed during bucketing. It is not realised revenue.
 
 ### Path C — Product-line GCR decomposition  _(Raw GCR/user decomposition from experiment_order (one partition))_
-- **Source table**: `hivemind_mart.experiment_order` (one row per order line per allocated user; non-buyers appear with `order_id IS NULL`)
+- **Source table**: `hivemind_mart.experiment_order` (one row per order line per allocated user; non-buyers appear as rows with a NULL order id)
 - **Definition**: for each cohort, GCR per user in a cell = `SUM(gcr_usd_amt)` in that cell ÷ ALL users in the cohort (buyers + non-buyers). Δ cell = treatment − control. Because every cell shares the cohort denominator, cell Δs add up exactly to the total GCR/user Δ.
 - **Metric variant**: total_gcr (all orders, new + renewal; see `metric-families/gcr.md`)
 - **Time anchor**: `record_create_mst_date` — cumulative snapshot partition (STRING 'YYYY-MM-DD'); the latest partition is usually the last analysis report_date / day after bucketing stopped.
 - **Grain**: treatment cohort × `product_pnl_line_name` × `product_pnl_new_renewal_name` × `product_period_name`
-- **Key filters**: `experiment_id = '<experiment_id>'`, `record_create_mst_date = '<latest_partition>'` (one partition, R9). Refund rows (`refund_flag = TRUE`) are kept: they carry positive gross GCR. Cell shares are reliable; absolute totals can sit below Commercial OS `gcr_raw` (partitions freeze ~1 day after bucketing) — do not present them as the COS figure.
+- **Key filters**: `experiment_id = '<experiment_id>'`, `record_create_mst_date = '<latest_partition>'` (one partition, R9). Refund rows (`refund_flag = TRUE`) are kept: they carry positive gross GCR, so the cells are **gross** GCR. experimentation-product-impact filters `refund_flag = FALSE` (net of refunds); the two give different totals by design — say which one you quote. Cell shares are reliable; absolute totals can sit below Commercial OS `gcr_raw` (partitions freeze ~1 day after bucketing) — do not present them as the COS figure.
 - **Users**: `COUNT(DISTINCT CASE WHEN experiment_user_identifier = 'shopper_id' THEN shopper_id ELSE visitor_guid END)` — the id type the experiment buckets on. (`COALESCE(shopper_id, visitor_guid)` undercounts visitor-keyed experiments where logged-in visitors also carry a shopper_id.)
 - **Control cohort**: `analysis_result_cln.control_cohort` on the latest report, else `experiment_metadata_snap.baseline_cohort_id`.
 
@@ -308,24 +315,51 @@ Shared rules: annualization_value is the governed iGCR with the discount already
       LEFT JOIN per_user pc ON pc.cohort_id = ct.control_cohort AND pc.product_pnl_line_name = k.product_pnl_line_name
                            AND pc.new_renewal = k.new_renewal AND pc.product_period_name = k.product_period_name
   ),
+  -- Roll-ups are computed from ALL cells, before any display limit, so they are complete.
+  rollup AS (
+      SELECT treatment_cohort, control_cohort, treatment_users, control_users, total_delta_gcr_per_user,
+             'line' AS row_type, product_pnl_line_name, CAST(NULL AS VARCHAR) AS new_renewal, CAST(NULL AS VARCHAR) AS product_period_name,
+             SUM(treatment_gcr_per_user) AS treatment_gcr_per_user, SUM(control_gcr_per_user) AS control_gcr_per_user,
+             SUM(delta_gcr_per_user) AS delta_gcr_per_user, SUM(treatment_orders) AS treatment_orders, SUM(control_orders) AS control_orders
+      FROM compare GROUP BY 1, 2, 3, 4, 5, 6, 7
+      UNION ALL
+      SELECT treatment_cohort, control_cohort, treatment_users, control_users, total_delta_gcr_per_user,
+             'new_renewal', CAST(NULL AS VARCHAR), new_renewal, CAST(NULL AS VARCHAR),
+             SUM(treatment_gcr_per_user), SUM(control_gcr_per_user),
+             SUM(delta_gcr_per_user), SUM(treatment_orders), SUM(control_orders)
+      FROM compare GROUP BY 1, 2, 3, 4, 5, 6, 8
+  ),
   ranked AS (
-      SELECT compare.*, ROW_NUMBER() OVER (PARTITION BY treatment_cohort ORDER BY ABS(delta_gcr_per_user) DESC) AS rank_abs_delta
+      SELECT 'cell' AS row_type, compare.*,
+             ROW_NUMBER() OVER (PARTITION BY treatment_cohort ORDER BY ABS(delta_gcr_per_user) DESC) AS rank_abs_delta,
+             COUNT(*) OVER (PARTITION BY treatment_cohort) AS n_cells
       FROM compare
+  ),
+  shown AS (
+      -- top 8 cells per treatment by |Δ| (display only) + every line and new/renewal roll-up (complete)
+      SELECT row_type, treatment_cohort, control_cohort, treatment_users, control_users, total_delta_gcr_per_user,
+             rank_abs_delta, n_cells, product_pnl_line_name, new_renewal, product_period_name,
+             treatment_gcr_per_user, control_gcr_per_user, delta_gcr_per_user, treatment_orders, control_orders
+      FROM ranked WHERE rank_abs_delta <= 8
+      UNION ALL
+      SELECT row_type, treatment_cohort, control_cohort, treatment_users, control_users, total_delta_gcr_per_user,
+             ROW_NUMBER() OVER (PARTITION BY treatment_cohort, row_type ORDER BY ABS(delta_gcr_per_user) DESC),
+             CAST(NULL AS BIGINT), product_pnl_line_name, new_renewal, product_period_name,
+             treatment_gcr_per_user, control_gcr_per_user, delta_gcr_per_user, treatment_orders, control_orders
+      FROM rollup
   )
-  SELECT treatment_cohort, control_cohort, treatment_users, control_users,
+  SELECT row_type, treatment_cohort, control_cohort, treatment_users, control_users,
          ROUND(total_delta_gcr_per_user, 4) AS total_delta_gcr_per_user,
-         rank_abs_delta, product_pnl_line_name, new_renewal, product_period_name,
+         rank_abs_delta, n_cells, product_pnl_line_name, new_renewal, product_period_name,
          ROUND(treatment_gcr_per_user, 4) AS treatment_gcr_per_user,
          ROUND(control_gcr_per_user, 4) AS control_gcr_per_user,
          ROUND(delta_gcr_per_user, 4) AS delta_gcr_per_user,
          ROUND(delta_gcr_per_user / NULLIF(total_delta_gcr_per_user, 0), 3) AS share_of_total_delta,
          treatment_orders, control_orders
-  FROM ranked
-  WHERE rank_abs_delta <= 8          -- top cells per treatment by |Δ|
-  ORDER BY treatment_cohort, rank_abs_delta
-  LIMIT 40;
+  FROM shown
+  ORDER BY treatment_cohort, CASE row_type WHEN 'cell' THEN 1 WHEN 'new_renewal' THEN 2 ELSE 3 END, rank_abs_delta;
   ```
-- **Coarser views**: because cells share the cohort denominator, product-line totals = sum of that line's cells; new-vs-renewal totals = sum over lines. Roll up the Step 2 output instead of re-querying (or drop columns from the `cell` GROUP BY and `keys`).
+- **Coarser views**: the `new_renewal` and `line` rows are **complete** roll-ups over every cell (computed before the top-8 cut). Quote those for product-line or new-vs-renewal totals. **Never sum the `cell` rows**: they are only the top 8 by |Δ| per treatment (`n_cells` says how many exist), so a sum undercounts whenever `n_cells` > 8. Line rows per treatment add up to `total_delta_gcr_per_user` (cells share the cohort denominator); new_renewal rows do too.
 - **How to answer**: give the total raw Δ GCR/user, then the cells that explain most of it (positive and negative), with order counts for both cohorts; then summarise by new vs renewal. Always say "raw (unwinsorized) GCR, no significance test — these cells describe where the gap sits, not which effects are real".
   - **Keep `product_period_name` (term) in the cell grain** even when the question only says product line × new/renewal. Month and year renewals of the same line often move in opposite directions; netting them hides the real driver. Give the line and new/renewal roll-ups only as a summary under the cells.
   - **Quote Δ GCR/user to 4 dp** (the query already rounds to 4); do not round to 2 dp.
@@ -337,9 +371,9 @@ Decline these even when the data looks like it could answer them: say what canno
 
 ### For Path A (Governed iGCR lookup)
 - "How much of this iGCR has actually landed / been realised since rollout?" — not in this table. Point to Commercial OS post-rollout durability (`get_commercial_os_post_rollout_metrics`, while-active / 30 / 90 / 180 / 365-day lift) and Finance for booked revenue.
-- "Re-compute the iGCR with a different discount / different metric" — the governed value is authoritative; recomputation needs the prior-year GCR mix inputs (doc #521 DATAGOV query) and is an analyst task.
+- "Re-compute the iGCR with a different discount / different metric" — the governed value is authoritative; recomputation needs the prior-year GCR mix inputs (doc #521 DATAGOV query) and is an analyst task; the formula is experimentation-compute-igcr.
 - "What iGCR would a partial (e.g. 50%) rollout deliver?" — doc #521 assumes 100% of the target segment; scaling requires the target-audience share, which is not stored.
-- Daily $ value of the lift → Path B of experimentation-hm-whats-it-worth. Portfolio totals → a portfolio iGCR entry (not in this corpus).
+- Daily $ value of the lift → Path B of experimentation-hm-whats-it-worth. Portfolio totals → experimentation-portfolio.
 
 ### For Path B (Daily $ value of a lift)
 - "What is the daily dollar value of the conversion-rate lift?" — a rate metric has no $/user; Commercial OS has a separate `cvr` impact with its own (undocumented) $ conversion. Decline the $ conversion from this table; point to Commercial OS `metric_impact.cvr` labelled as Commercial OS's figure.
@@ -349,7 +383,7 @@ Decline these even when the data looks like it could answer them: say what canno
 ### For Path C (Product-line GCR decomposition)
 - "Which product line's lift is statistically significant?" — no significance here. Point to the Hivemind scorecard product-specific metrics (e.g. a product GCR metric in `analysis_result_cln`) or the segmentation results tools; do not infer significance from cell size.
 - "Annualize the product-line gap" — not a governed number; use Path A of experimentation-hm-whats-it-worth (governed iGCR) or Commercial OS annualized (labelled as Commercial OS, overall, undiscounted).
-- "Break down by customer segment / market / device" — different dimensions; use the segmentation entries, not this one.
+- "Break down by customer segment / market / device" — different dimensions; use experimentation-segmentation, not this one.
 
 ## Gotchas
 

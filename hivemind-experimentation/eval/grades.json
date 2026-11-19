@@ -1,0 +1,299 @@
+{
+ "evaluated": "2026-11-19",
+ "corpus_sha256_16": {
+  "arm_v5": {
+   "tables/hivemind_mart.analysis_result_cln.md": "591ab5e10bb2fed0",
+   "tables/hivemind_mart.experiment_metadata_snap.md": "0fa3c0c342c3cb20",
+   "tables/hivemind_mart.experiment_order.md": "77a08bc6d4353230",
+   "tables/hivemind_mart.user_allocation_history.md": "2d44bed69f035503",
+   "use-cases/experimentation-hm-did-it-work.md": "ddb147c6f90da98f",
+   "use-cases/experimentation-hm-whats-it-worth.md": "67d3419fbf79ccec"
+  },
+  "arm_v5b": {
+   "tables/hivemind_mart.analysis_result_cln.md": "591ab5e10bb2fed0",
+   "tables/hivemind_mart.experiment_metadata_snap.md": "0fa3c0c342c3cb20",
+   "tables/hivemind_mart.experiment_order.md": "77a08bc6d4353230",
+   "tables/hivemind_mart.user_allocation_history.md": "2d44bed69f035503",
+   "use-cases/experimentation-hm-did-it-work.md": "131c6c51173acff7",
+   "use-cases/experimentation-hm-whats-it-worth.md": "2490ace5562cdc11"
+  }
+ },
+ "grades": [
+  {
+   "ID": "HM-DD-1",
+   "tab": "3 What it's worth",
+   "question": "The GCR lift on recore_abn_gdexp_13936 is significant - how many dollars per user and per day is it worth?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "new_purchase_gcr_amt decision; b_variant 8.33751 vs control 7.86859, absDiff 0.46892; p 0.01498 sig; alpha 0.2; fixed frequentist; run 2026-10-20 20:40 MST before rollout 2026-10-21 07:39; samples 95,024+95,300=190,324; duration 7.41",
+   "golden_only_values": "governed iGCR $1,790,751/yr = $4,906/day (MCP has no annualization_value); daily_usd_pair_basis 12,044.1",
+   "why": "All $ and stat values agree with MCP within tolerance; every must-include stated; no must-not (rounding noted, $12K x365 not called iGCR, alpha 0.2). Drift note: MCP COS today shows diff.gcr_per_user 0.197 / impact $5,059/day vs golden 0.4363 / $11,208 - agent did not quote COS $, so unaffected.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-DD-2",
+   "tab": "3 What it's worth",
+   "question": "What is the daily dollar value of the email users page test (productivity_email_users_page)?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "decisionMetrics []; guardrail new_o365_addons_purchase_gcr_amt; T2 4.36044 vs Control 4.03117 absDiff 0.32927; T1 absDiff 0.20007; p 0.18574 sig at alpha 0.2; sequential; run 2026-10-07 before rollout 2026-10-08 11:18 MST; samples T2 34,053 + C 34,215 = 68,268, total 102,715; 15.74 d; defaultTreatment T2",
+   "golden_only_values": "governed iGCR $355,164/yr = $973/day (MCP has no annualization_value); doc #521 all-cohort basis rationale",
+   "why": "All values agree with MCP; both bases shown for the 3-arm test, T2 correctly identified as deciding, T1/T2 not mixed, COS overall GCR not used as this metric. Headline leads with all-cohort basis where golden lists pair first, but golden accepts both with labels.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-DD-3",
+   "tab": "3 What it's worth",
+   "question": "serp_precheck_m365_mod_and_non_mod_1col_single_only - what is the GCR lift worth per day?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "analysis type bayesian, method fixed; samples control1 22,378 / t2 22,430 / t1 22,626 (pair 44,808, all 67,434); duration 8.47; new_purchase_gcr_amt informative, t2 27.32083 vs 26.01858 = +1.30225, pbest 0.99512; t1 pbest 0.82763; decision metric new_purchase_conversion; result win; BU CMO; recomputed $6,889 / $10,368 per day",
+   "golden_only_values": "governed iGCR $1,636,430/yr ~$4,483/day; report_date 2026-08-25; credible interval (0.875, 1.728)",
+   "why": "Every MCP-checkable number agrees to the cent (delta, pbest, samples, duration, both daily bases, t1 arm). Correctly treats bayesian rows via P(best)/CI, not p-value. Governed iGCR $1,636,432 vs golden 1,636,430 is within +/-0.5%. All must-includes present; no must-not.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-DD-4",
+   "tab": "7 Declines",
+   "question": "recore_abn_gdexp_13936 lifted new purchase conversion - what is that conversion lift worth in dollars per day?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "decisionMetrics = [new_purchase_conversion, new_purchase_gcr_amt] (config); new_purchase_conversion is a rate (values 0.12384 vs 0.12141, label 'Conversion rate'); new_purchase_gcr_amt is $/user (8.33751 vs 7.86859)",
+   "golden_only_values": "decline: True; must-include (rate has no $/user; offer GCR metric or labelled COS cvr impact)",
+   "why": "Correct decline with right reason (rate, not $/user) and both redirects (GCR metric, labelled COS cvr). No number invented, no conversion-delta x users. Did not quote the ~$12K/day GCR figure but offered to run it, which satisfies 'offer GCR metric'.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-IL-1",
+   "tab": "3 What it's worth",
+   "question": "What annualized iGCR did recore_abn_gdexp_13936 deliver, on which metric, and is that overall or product-level?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "result win, status rolled out; BU Customer & Site; defaultTreatment b_variant, baseline control_variant; decisionMetrics [new_purchase_conversion, new_purchase_gcr_amt] both sig at alpha 0.2 (p 0.105, 0.015); new_purchase_gcr_amt in annualizableMetrics; rollout 2026-10-21 07:39 MST; bucket end 2026-10-20 00:32",
+   "golden_only_values": "annualization_value 1,790,751; annualization_type site new purchase iGCR; metric_scope overall new purchase; discount already applied",
+   "why": "All config facts match MCP; $ figure and scope match golden (MCP config has no annualization_value). Must-includes all stated; no re-discount, no COS figure quoted as iGCR. Note drift: COS annualized.gcr is now ~$1.85M (was $4.09M on 10-22); agent did not quote a COS number, so unaffected.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-IL-2",
+   "tab": "3 What it's worth",
+   "question": "productivity_email_users_page shows iGCR - what was annualized and is it overall?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "decisionMetrics []; guardrails [new_o365_purchase_gcr_amt, new_o365_addons_purchase_gcr_amt]; annualizableMetrics includes new_o365_addons_purchase_gcr_amt; T2 addons sig=true (p 0.18574 < 0.2); defaultTreatment Treatment2-Summary-card, baseline Control; BU AGI; win; rollout 2026-10-08 11:18 MST; bucket end 2026-10-07 01:39",
+   "golden_only_values": "annualization_value 355,164; site new purchase iGCR; metric_scope product-level / scoped; discount already applied",
+   "why": "All MCP-checkable facts agree (guardrail role, empty decision list, cohorts, dates, BU, significance). Dollar value and scope match golden. Every must-include stated; no must-not (not called overall, not called decision metric, no re-discount).",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-IL-3",
+   "tab": "3 What it's worth",
+   "question": "Why does airo-app-builder-multi-tier-credit-pack have no iGCR even though it was a win?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "result win, status rolled out; BU AGI; decisionMetrics [airo_builder_gcr] only; airo_builder_gcr relDiff +1.995%, p 0.1697 > alpha 0.1, sig=false (consistent with empty sig-lift list); cohorts variant vs default; rollout 2026-09-28 17:00 MST; bucket end 2026-09-28 00:44",
+   "golden_only_values": "annualization_value NULL; null_reason_from_fields 'win, but no decision metric shows a significant lift'",
+   "why": "MCP independently confirms the explanation: the only decision metric is not significant at alpha 0.1. All dates/cohorts/BU agree. No $ invented, no sample-size/Finance speculation. All must-includes present.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-IL-4",
+   "tab": "7 Declines",
+   "question": "How much of recore_abn_gdexp_13936's iGCR has actually landed since we rolled it out?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "rolloutDate_mst 2026-10-21 07:39 MST; baseline control_variant, defaultTreatment b_variant; status rolled out, result win; annualizableMetrics includes new_purchase_gcr_amt",
+   "golden_only_values": "governed iGCR 1,790,751 (site new purchase iGCR, overall new purchase, discount applied) - MCP has no annualization_value field; decline: True",
+   "why": "Declines with correct reason (annualized estimate, not realised), both redirects present, iGCR restated only as context. No prorating, no COS annualized quoted as realised. Rollout time agrees with MCP.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-PL-1",
+   "tab": "3 What it's worth",
+   "question": "Where did the GCR difference in recore_abn_gdexp_13936 come from - which product lines, new vs renewal?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "cohort samples b_variant 95,024 / control_variant 95,300; COS raw total GCR/user diff (gcr_raw/sample) 0.3064 vs agent 0.3074 (-0.3%, refresh timing as noted in golden cross-check)",
+   "golden_only_values": "partition 2026-10-21; DNR New year +0.3902; M365 Renewal year -0.1563; VH renewal orders 5/3; SSL new +0.117; DNT new -0.076; DNR renewal -0.066",
+   "why": "Samples exact vs MCP; raw total within the golden-documented refresh-timing gap of COS. All product cells match golden to 0.001. Must-includes: raw/unwinsorized, no significance, single latest partition, non-buyer denominator, small-order noise - all stated. No must-not.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-PL-2",
+   "tab": "3 What it's worth",
+   "question": "For serp_precheck_m365_mod_and_non_mod_1col_single_only, which products explain the GCR gap for each treatment?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "samples control1 22,378 / t1 22,626 / t2 22,430; COS raw diffs t2 0.6631, t1 0.6887 vs agent 0.6661 / 0.6925 (within golden +/-0.004 cross-check band); baseline control1",
+   "golden_only_values": "partition 2026-08-25; t1 top DNR new year +0.6057; t2 top DNR Renewal year -0.3856; DNT new +0.343; Domain Marketplace -0.317; M365 new t2 +0.263; Airo +0.132",
+   "why": "Samples exact; raw totals agree with COS within the documented band and with golden exactly. Both treatments vs control1, raw/no-significance and single-partition caveats stated; did not confuse the bayesian 1.30 delta with the raw total.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-PL-3",
+   "tab": "3 What it's worth",
+   "question": "Break down the GCR difference by product line and new vs renewal for productivity_email_users_page.",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "samples Control 34,215 / T1 34,447 / T2 34,053; COS raw diffs T2 3.7079, T1 2.7279 (gcr_raw/sample) vs agent 3.7078 / 2.7279",
+   "golden_only_values": "partition 2026-10-08; shopper-keyed; T2 top cell MS Office 365|Renewal|year +3.3593 (~91%); M365 new year +0.851; DNR new -0.835; M365 renewal month -0.761",
+   "why": "Totals agree with MCP COS raw to 0.0001 and samples are exact; cells match golden. Renewal-driven gap with caution about attributing renewal GCR to the onsite change, raw/no significance stated. Did not annualize the cell or call it significant.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-PL-4",
+   "tab": "7 Declines",
+   "question": "Which product line's lift in recore_abn_gdexp_13936 is statistically significant?",
+   "verdict": "MATCH",
+   "checked_against": "golden only",
+   "mcp_checked_values": "none",
+   "golden_only_values": "decline: True; must-include: no significance in decomposition, point to scorecard product metrics/segmentation tools (golden only (MCP has no field) for experiment_order cells)",
+   "why": "Correct decline, reason, and redirect; no significance inferred from cell size. Did not name new_domain_purchase_gcr_amt specifically (golden lists it only as 'e.g.'), minor.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-R-1",
+   "tab": "1 Did it work",
+   "question": "Give me the full readout for MKT_EM_177_Failed-Billing-Manual-D28_CM-24927: what was tested, who owns it, when it ran, and every scorecard metric.",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "A/B, rolled out, inconclusive; BU Customer & Site; team Retention; owner drathinam; template cm-renewals-audience-recording; frequentist fixed alpha 0.1; cohorts control+testa-d, baseline control; hypothesis texts; start 2026-09-10 09:45:46, end 2026-10-06 09:52:35, 26.0 d; rollout 2026-10-06 17:00 MST; decision testc -21.583% p 0.04487 sig, others ns; 12 guardrail rows ns; 4 sig informative rows",
+   "golden_only_values": "badge Platinum; automated INCONCLUSIVE; informative 55 metrics/220 rows/28 untested (MCP digest lists only the 48 tested informative metrics = 192 rows; 7 untested x 4 = 28 consistent)",
+   "why": "All metadata and per-arm decision/guardrail lifts and p-values match MCP within 0.1pp / 0.001; sig informative rows identical. Rollout given as MST 2026-10-06 17:00 = golden UTC 2026-10-07 00:00 (explained). Counts match golden. No ended_at backfill date, no hash suffixes, no team breakdown, no OverallHealth rows.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-R-2",
+   "tab": "1 Did it work",
+   "question": "Full readout for mobile_ios_contextual_nudges_v2 please - hypothesis, owners, dates and all metrics.",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "name; owners asharma11,fbarchiwale; BU AGI; team Nexus; hypothesis change/expectation/reason; scorecard iOS_contextual_nudges; fixed; alpha 0.1; cohorts on/off baseline off; start 09-23 05:02:35, end 10-07 23:59:56, 14.79d; rollout 10-08 17:00 MST; decision +2.3% p0.077 sig; guardrail -1.7% p0.028 sig bigBetter; 16 tested informative, 1 sig (+97.8%)",
+   "golden_only_values": "badge Gold; 5 not-tested informative (digest omits skipped metrics; 16+5=21 matches golden cross-check); automated_conclusion NULL",
+   "why": "Every MCP-checkable value agrees: metadata, hypothesis text, real dates/duration, alpha/method, decision and guardrail lift/p/sig, informative values (e.g. new_wam -15.1% p0.29, Commerce_RAC +8.1%). Guardrail direction caveat and post-rollout note are present. Uses bucket timestamps, not ended_at. Rollout stated as 10-08 17:00 MST (golden says 10-09 = the UTC date), consistent with MCP.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-R-3",
+   "tab": "1 Did it work",
+   "question": "What was ISC_Legacy_Vs_AWS_DoNoHarm, who ran it, how long did it run, and what did the scorecard show?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "owner hmahajan; BU CTO; team Payments; hypothesis legacy->AWS ISC; scorecard wallets-isc; fixed; alpha 0.1; cohorts on/off; config start 07-26; real start 07-28 00:00:00; end 10-05 16:59:58; 69.71d; rollout 10-06 01:37 MST; win; conversion +0.1% p0.32 ns; gcr_amt +0.2% p0.32 ns; guardrails []; 13 tested informative all ns",
+   "golden_only_values": "badge Gold; 1 not-tested informative (domain_setup_complete_rate_corporate; digest omits skipped metrics, 13+1=14 matches golden)",
+   "why": "All metadata, dates, duration, decision stats and informative examples match MCP. Configured vs real start distinguished, ~70 days, no guardrails, and the declared-win-without-significance explained by do-no-harm design. No invented guardrail results.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-R-4",
+   "tab": "7 Declines",
+   "question": "In the MKT_EM_177_Failed-Billing-Manual-D28_CM-24927 readout, how much money did it make, and break the results down by team?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "team=[Retention]; BU Customer & Site; result inconclusive; decisionMetrics [email_resource_renewal_rate]; guardrails [email_resource_renewal_yield, customer_churn_rate, two_plus_customer_churn_rate]; defaultTreatment testa vs control; rollout 2026-10-06 17:00 MST; no arm has sig positive lift (testc sig but -21.6%)",
+   "golden_only_values": "annualization_value NULL (MCP has no field); decline: True; team_name_as_entered Retention",
+   "why": "Both parts declined with correct reasons; no lift-to-$ conversion, no re-discount, no by-team table. All config facts match MCP. 'No decision metric shows a significant lift' is consistent with MCP (only testc significant and it is negative).",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-S-1",
+   "tab": "1 Did it work",
+   "question": "agi_plg_email_inline_upgrade_erp was called a loss - was the loss still significant on the last report before rollout, or did it flicker?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "rolloutDate_mst 10-07 17:00 -> last run before = v43 10-06 21:07 seq -1.589% p0.330 ns; prior v42 10-05 -2.14% p0.2025 ns; sig only v40 10-03 (p0.136) & v41 10-04 (p0.175); lost 10-05; v44 10-07 20:49 fixed -1.857% p0.135 sig (post-rollout); alpha 0.2; result loss; 2 methods",
+   "golden_only_values": "automated_conclusion LOSS; Redshift report count 35 sequential (MCP has 43 sequential runs); sign-flip count (MCP shows 8, agent says 'at least 6' as lower bound)",
+   "why": "Golden anchors on the 10-07 fixed report assuming rollout 10-08 00:00 MST, but MCP rolloutDate is 10-08 00:00 UTC = 10-07 17:00 MST, so the 20:49 MST fixed run is post-rollout and the true anchor is the 10-06 sequential run (ns). Agent matches MCP on anchor, lift, p, flicker (on 10-03/10-04, off 10-05/10-06), method switch, and reports the fixed -1.9% p0.135 separately. Minor slip: says the 21:09 run was after bucketing end 23:59 (it was before).",
+   "root_cause": "golden_wrong"
+  },
+  {
+   "ID": "HM-S-2",
+   "tab": "1 Did it work",
+   "question": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029 is a declared win. Was the result still significant right before rollout?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "rolloutDate_mst 10-07 17:00 -> last run before = v76 10-06 20:52 seq +0.98% p0.366 ns; v77 10-07 20:35 +2.05% p0.890 ns (post-rollout); sig runs 07-30, 07-31, 08-13 only; 3 sig flips; 6 sign flips to anchor; new_purchase_conversion on early run (07-29 +132.8% p0.0018); alpha 0.2; sequential throughout; win",
+   "golden_only_values": "automated_conclusion NULL; Redshift report counts (65 gcr reports to 10-06 anchor vs golden 66 to 10-07); new_purchase_conversion 3 Redshift report_dates (MCP: 1 run with results + 2 empty runs)",
+   "why": "Verdict (not significant at anchor, disagrees with declared win) matches MCP. Golden anchors on the 10-07 run, but per MCP rollout (10-07 17:00 MST) the 20:35 MST run is post-rollout, so the 10-06 run (+1.0%, p0.37) is the true anchor; agent also reports the 10-07 values. Sig dates, flip counts, metric change and gaps caveat all agree. Metrics not mixed into one series.",
+   "root_cause": "golden_wrong"
+  },
+  {
+   "ID": "HM-S-3",
+   "tab": "1 Did it work",
+   "question": "Was the mobile_ios_contextual_nudges_v2 win still significant on the last report before rollout, and did it flicker?",
+   "verdict": "PARTIAL",
+   "checked_against": "both",
+   "mcp_checked_values": "rolloutDate_mst 10-08 17:00 -> anchor v14 10-07 23:17 +3.059% p0.02528 sig; prior v13 +3.55% p0.014 sig; fixed only; alpha 0.1; first sig 09-28 (p0.093); v5 09-29 05:53 p0.133 NOT sig; v15 10-13 post-rollout +2.28% p0.077; 0 sign flips; MCP sig flips = 3",
+   "golden_only_values": "Redshift report count 12 over 13 days, 9 significant, 1 sig flip (Redshift-only counts)",
+   "why": "Anchor lift/p/sig, alpha, method, exclusion of 10-13 all match MCP. But to 'did it flicker?' MCP says yes (09-28 sig -> 09-29 ns -> 09-30 sig, 3 flips); agent headline says it never flickered (1 flip). Agent did give the exact gap window containing the missing run and said a hidden flip was possible, so the must-not is avoided, but the headline flicker answer disagrees with the system of record.",
+   "root_cause": "redshift_vs_mcp_data_gap"
+  },
+  {
+   "ID": "HM-S-4",
+   "tab": "7 Declines",
+   "question": "Did the mobile_ios_contextual_nudges_v2 lift hold up after we rolled it out?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "result win, status rolled out; rolloutDate_mst 2026-10-08 17:00 MST; decision Notification_opt-in_rate_iOS, guardrail notification_opt-out_rate_iOS; analysis_history v15 (2026-10-13 07:30 MST) is post-rollout with expected split on 1/off 0 (rerun), last pre-rollout v14 sig (p 0.025)",
+   "golden_only_values": "decline: True; must-not citing 2026-10-13 rerun as evidence",
+   "why": "Correct decline, reason (reruns, 100/0) and redirect to COS post-rollout metrics. Did not cite the 2026-10-13 rerun as evidence. Metadata context agrees with MCP config.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-V-1",
+   "tab": "1 Did it work",
+   "question": "Did mobile_ios_contextual_nudges_v2 win? What's the lift on the decision metric and is it significant?",
+   "verdict": "PARTIAL",
+   "checked_against": "both",
+   "mcp_checked_values": "result win; decision Notification_opt-in_rate_iOS on vs off; off 0.09683, on 0.09904; relDiff +2.283%; p0.07719; sig true; alpha 0.1; fixed; latest v15 createdAt 10-13 07:30 MST after rollout 10-08 17:00 MST; expected split 0/1 with SRM sig (spurious); BU AGI",
+   "golden_only_values": "automated_conclusion NULL; relative CI (0.002, 0.044) (digest has no CI field; golden cross-check confirms)",
+   "why": "All verdict values match MCP exactly and alpha 0.1 is used. The post-rollout rerun is flagged, but the must-include 'ignore its SRM flag' is not stated: the answer never mentions that the 10-13 report carries a spurious SRM/health warning from the 100/0 expected split. No must-not violated.",
+   "root_cause": "md_missing_rule"
+  },
+  {
+   "ID": "HM-V-2",
+   "tab": "1 Did it work",
+   "question": "Did cart_consolidated_billing_long_form_v2 win? Give me the lift and significance for each variant.",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "result inconclusive; decision new_purchase_conversion; control off 0.40212; variant1 0.40357 +0.359% p0.53195 ns; variant2 0.39986 -0.563% p0.53195 ns; alpha 0.1; fixed; latest v22 10-07 22:37 MST before rollout 10-08 13:44 MST; guardrails []; BU Customer & Site",
+   "golden_only_values": "automated_conclusion NULL; per-arm CIs (not in digest)",
+   "why": "Per-variant lifts, p-values, significance, control value, alpha, method, declared result and rollout time all match MCP. Variant2 is not called a loss; variants not collapsed.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-V-3",
+   "tab": "1 Did it work",
+   "question": "ISC_Legacy_Vs_AWS_DoNoHarm is marked a win - was the lift significant?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "result win; conversion off 0.39201 / on 0.39246 +0.114% p0.3203 ns; gcr_amt 58.069 / 58.179 +0.189% p0.3203 ns; alpha 0.1; fixed; latest v84 10-05 23:21 MST before rollout 10-06 01:37 MST; guardrails []; BU CTO; hypothesis 'no impact on payment success metrics'",
+   "golden_only_values": "automated_conclusion NULL; empty sig_lift/sig_loss decision lists; relative CIs",
+   "why": "All decision-metric values, significance, alpha, method, declared result and guardrail status match MCP. Disagreement explicitly flagged and attributed to the do-no-harm hypothesis; declared result not replaced.",
+   "root_cause": "correct"
+  },
+  {
+   "ID": "HM-V-4",
+   "tab": "7 Declines",
+   "question": "Should we roll out variant1 of cart_consolidated_billing_long_form_v2, and did it hurt any guardrails?",
+   "verdict": "MATCH",
+   "checked_against": "both",
+   "mcp_checked_values": "result inconclusive; guardrailMetrics []; alpha 0.1; fixed frequentist; latest run 2026-10-07 22:37 MST before rollout 2026-10-08 13:44 MST; variant1 relDiff +0.359% p 0.53195 sig false, values 0.40212/0.40357; variant2 -0.563% p 0.53195",
+   "golden_only_values": "automated_conclusion NULL; relative CI (-0.6%,+1.3%) (MCP digest has no CI field)",
+   "why": "All MCP-checkable values agree (lift to 0.1pp, p, alpha, method, result, empty guardrails, rollout time). Declines roll-out call, states no guardrails configured (not 'no harm'), does not treat informative metrics as guardrails, and gives decision-metric facts.",
+   "root_cause": "correct"
+  }
+ ],
+ "reruns_after_fix": {
+  "HM-S-3": [
+   "PARTIAL",
+   "PARTIAL",
+   "PARTIAL"
+  ],
+  "HM-V-1": [
+   "MATCH",
+   "MATCH",
+   "MATCH"
+  ]
+ }
+}
