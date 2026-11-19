@@ -1,0 +1,41 @@
+# Additions to knowledge_wiki/global/vocabulary/intents/experimentation.yaml, as applied in gdcorp-dna/gd-data-context#717.
+# Which entry owns which question (settled, not deferred):
+#   - "did the experiment win" moved from `scorecard` to `experiment_verdict`.
+#   - `rollout_decision` keeps ship / rollout questions; experimentation-did-it-work declines them and points there.
+#   - `product_impact` keeps general product breakdowns; `gcr_gap_by_product_line` owns only "where did the GCR difference come from".
+#   - `compute_igcr` keeps formula / recompute questions; `governed_igcr_lookup` owns the stored governed value.
+# Routing check on the combined wiki: eval/routing_check.json.
+
+  # --- Hivemind single-experiment use cases (experimentation-did-it-work / -whats-it-worth) ---
+  # Ownership vs existing routes: "did the experiment win" moved here from `scorecard`; `rollout_decision`
+  # keeps ship/rollout calls (these entries decline them); `product_impact` keeps generic product breakdowns;
+  # `compute_igcr` keeps formula / recompute questions.
+  - id: experiment_verdict
+    type: use-case
+    aliases: ["did the experiment win", "did experiment X win", "did the test win", "is the lift significant", "lift per variant", "what is the verdict for", "decision metric result for"]
+    description: "Decision-metric verdict on the latest Hivemind report for one experiment (experimentation-did-it-work, Path A)"
+
+  - id: significance_before_rollout
+    type: use-case
+    aliases: ["was it still significant before rollout", "significant on the last report before rollout", "did the result flicker", "significance history", "was the win stable"]
+    description: "Significance on the last report before rollout and flicker across report runs (experimentation-did-it-work, Path B)"
+
+  - id: experiment_readout
+    type: use-case
+    aliases: ["full readout for", "experiment readout", "what was tested and what did the scorecard show", "hypothesis owners dates and metrics", "summarize experiment"]
+    description: "Full experiment readout: hypothesis, owners, dates, cohorts and every scorecard metric (experimentation-did-it-work, Path C)"
+
+  - id: governed_igcr_lookup
+    type: use-case
+    aliases: ["what iGCR did X deliver", "governed iGCR for", "annualized value of experiment", "why is there no iGCR", "what metric was annualized", "is the iGCR overall or product level"]
+    description: "Governed annualized iGCR lookup for one experiment (experimentation-whats-it-worth, Path A)"
+
+  - id: lift_dollars_per_day
+    type: use-case
+    aliases: ["what is the lift worth per day", "dollars per user", "daily dollar value of the lift", "GCR lift per day", "how much money per day"]
+    description: "Dollar value of a GCR lift per user and per day (experimentation-whats-it-worth, Path B)"
+
+  - id: gcr_gap_by_product_line
+    type: use-case
+    aliases: ["where did the GCR difference come from", "which product lines explain the gap", "new vs renewal GCR split", "product line breakdown of the GCR difference"]
+    description: "Product-line x new/renewal x term GCR decomposition for one experiment (experimentation-whats-it-worth, Path C)"

@@ -1,0 +1,54 @@
+{
+ "recore_abn_gdexp_13936": {
+  "b_variant": {
+   "total": 0.3074,
+   "sum_line_rows": 0.3073,
+   "sum_new_renewal_rows": 0.3073,
+   "cells_shown": 8,
+   "n_cells": 129,
+   "sum_top8_cells": 0.2363,
+   "top_cell": [
+    [
+     "Domain Name Registration",
+     "New Purchase",
+     "year",
+     0.3902
+    ]
+   ]
+  }
+ },
+ "productivity_email_users_page": {
+  "Treatment1-Show-users-on-overview": {
+   "total": 2.7279,
+   "sum_line_rows": 2.7264,
+   "sum_new_renewal_rows": 2.7264,
+   "cells_shown": 8,
+   "n_cells": 158,
+   "sum_top8_cells": 1.287,
+   "top_cell": [
+    [
+     "MS Office 365",
+     "New Purchase",
+     "year",
+     0.7264
+    ]
+   ]
+  },
+  "Treatment2-Summary-card": {
+   "total": 3.7078,
+   "sum_line_rows": 3.7081,
+   "sum_new_renewal_rows": 3.7081,
+   "cells_shown": 8,
+   "n_cells": 158,
+   "sum_top8_cells": 3.5623,
+   "top_cell": [
+    [
+     "MS Office 365",
+     "Renewal",
+     "year",
+     3.3593
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,1067 @@
+{
+ "what": "analysis_result_cln.insert_utc_ts (publish) vs Hivemind get_experiment_analysis_history createdAt (run), per report_date",
+ "rows": [
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-07-27",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-07-27 23:24",
+   "max_insert_mst": "2026-07-27 23:24",
+   "nearest_mcp_run": "2026-07-27 23:22",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-07-28",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-07-28 23:31",
+   "max_insert_mst": "2026-07-28 23:31",
+   "nearest_mcp_run": "2026-07-28 23:30",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-07-29",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-07-29 23:37",
+   "max_insert_mst": "2026-07-29 23:37",
+   "nearest_mcp_run": "2026-07-29 23:35",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-07-30",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-07-30 23:32",
+   "max_insert_mst": "2026-07-30 23:32",
+   "nearest_mcp_run": "2026-07-30 23:30",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-07-31",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-07-31 23:38",
+   "max_insert_mst": "2026-07-31 23:38",
+   "nearest_mcp_run": "2026-07-31 23:37",
+   "lag_min": 1.9
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-01",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-01 23:45",
+   "max_insert_mst": "2026-08-01 23:45",
+   "nearest_mcp_run": "2026-08-01 23:43",
+   "lag_min": 2.6
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-02",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-02 23:34",
+   "max_insert_mst": "2026-08-02 23:34",
+   "nearest_mcp_run": "2026-08-02 23:32",
+   "lag_min": 2.7
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-03",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-03 23:38",
+   "max_insert_mst": "2026-08-03 23:38",
+   "nearest_mcp_run": "2026-08-03 23:36",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-04",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-04 23:43",
+   "max_insert_mst": "2026-08-04 23:43",
+   "nearest_mcp_run": "2026-08-04 23:41",
+   "lag_min": 2.9
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-05",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-05 23:47",
+   "max_insert_mst": "2026-08-05 23:47",
+   "nearest_mcp_run": "2026-08-05 23:45",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-06",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-06 23:44",
+   "max_insert_mst": "2026-08-06 23:44",
+   "nearest_mcp_run": "2026-08-06 23:42",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-07",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-07 23:26",
+   "max_insert_mst": "2026-08-07 23:26",
+   "nearest_mcp_run": "2026-08-07 23:24",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-08",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-08 23:50",
+   "max_insert_mst": "2026-08-08 23:50",
+   "nearest_mcp_run": "2026-08-08 23:49",
+   "lag_min": 1.6
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-09",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-09 23:43",
+   "max_insert_mst": "2026-08-09 23:43",
+   "nearest_mcp_run": "2026-08-09 23:41",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-10",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-10 23:26",
+   "max_insert_mst": "2026-08-10 23:26",
+   "nearest_mcp_run": "2026-08-10 23:24",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-11",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-11 23:48",
+   "max_insert_mst": "2026-08-11 23:48",
+   "nearest_mcp_run": "2026-08-11 23:47",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-12",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-12 23:33",
+   "max_insert_mst": "2026-08-12 23:33",
+   "nearest_mcp_run": "2026-08-12 23:31",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-13",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-13 23:42",
+   "max_insert_mst": "2026-08-13 23:42",
+   "nearest_mcp_run": "2026-08-13 23:40",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-14",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-14 23:35",
+   "max_insert_mst": "2026-08-14 23:35",
+   "nearest_mcp_run": "2026-08-14 23:33",
+   "lag_min": 2.9
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-15",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-15 23:38",
+   "max_insert_mst": "2026-08-15 23:38",
+   "nearest_mcp_run": "2026-08-15 23:36",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-16",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-16 23:47",
+   "max_insert_mst": "2026-08-16 23:47",
+   "nearest_mcp_run": "2026-08-16 23:45",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-18",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-18 23:39",
+   "max_insert_mst": "2026-08-18 23:39",
+   "nearest_mcp_run": "2026-08-18 23:37",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-19",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-19 23:40",
+   "max_insert_mst": "2026-08-19 23:40",
+   "nearest_mcp_run": "2026-08-19 23:38",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-20",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-20 23:38",
+   "max_insert_mst": "2026-08-20 23:38",
+   "nearest_mcp_run": "2026-08-20 23:37",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-21",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-21 23:52",
+   "max_insert_mst": "2026-08-21 23:52",
+   "nearest_mcp_run": "2026-08-21 23:50",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-22",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-22 23:58",
+   "max_insert_mst": "2026-08-22 23:58",
+   "nearest_mcp_run": "2026-08-22 23:56",
+   "lag_min": 2.8
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-23",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-23 23:54",
+   "max_insert_mst": "2026-08-23 23:54",
+   "nearest_mcp_run": "2026-08-23 23:52",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-24",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-24 23:19",
+   "max_insert_mst": "2026-08-24 23:19",
+   "nearest_mcp_run": "2026-08-24 23:17",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-25",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-25 23:43",
+   "max_insert_mst": "2026-08-25 23:43",
+   "nearest_mcp_run": "2026-08-25 23:41",
+   "lag_min": 2.6
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-26",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-26 23:24",
+   "max_insert_mst": "2026-08-26 23:24",
+   "nearest_mcp_run": "2026-08-26 23:23",
+   "lag_min": 1.8
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-27",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-27 13:55",
+   "max_insert_mst": "2026-08-27 13:55",
+   "nearest_mcp_run": "2026-08-27 13:52",
+   "lag_min": 3.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-28",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-28 23:54",
+   "max_insert_mst": "2026-08-28 23:54",
+   "nearest_mcp_run": "2026-08-28 23:52",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-29",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-29 23:39",
+   "max_insert_mst": "2026-08-29 23:39",
+   "nearest_mcp_run": "2026-08-29 23:37",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-30",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-30 23:25",
+   "max_insert_mst": "2026-08-30 23:25",
+   "nearest_mcp_run": "2026-08-30 23:24",
+   "lag_min": 1.6
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-08-31",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-31 23:39",
+   "max_insert_mst": "2026-08-31 23:39",
+   "nearest_mcp_run": "2026-08-31 23:38",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-01",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-01 23:44",
+   "max_insert_mst": "2026-09-01 23:44",
+   "nearest_mcp_run": "2026-09-01 23:42",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-02",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-02 23:41",
+   "max_insert_mst": "2026-09-02 23:41",
+   "nearest_mcp_run": "2026-09-02 23:40",
+   "lag_min": 1.8
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-03",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-03 23:35",
+   "max_insert_mst": "2026-09-03 23:35",
+   "nearest_mcp_run": "2026-09-03 23:34",
+   "lag_min": 1.8
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-04",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-04 23:31",
+   "max_insert_mst": "2026-09-04 23:31",
+   "nearest_mcp_run": "2026-09-04 23:29",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-05",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-05 23:37",
+   "max_insert_mst": "2026-09-05 23:37",
+   "nearest_mcp_run": "2026-09-05 23:35",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-06",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-06 23:38",
+   "max_insert_mst": "2026-09-06 23:38",
+   "nearest_mcp_run": "2026-09-06 23:35",
+   "lag_min": 3.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-07",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-07 23:38",
+   "max_insert_mst": "2026-09-07 23:38",
+   "nearest_mcp_run": "2026-09-07 23:36",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-08",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-08 23:57",
+   "max_insert_mst": "2026-09-08 23:57",
+   "nearest_mcp_run": "2026-09-08 23:55",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-09",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-09 23:38",
+   "max_insert_mst": "2026-09-09 23:38",
+   "nearest_mcp_run": "2026-09-09 23:36",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-10",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-10 23:10",
+   "max_insert_mst": "2026-09-10 23:10",
+   "nearest_mcp_run": "2026-09-10 23:09",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-14",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-14 00:35",
+   "max_insert_mst": "2026-09-14 00:35",
+   "nearest_mcp_run": "2026-09-14 00:33",
+   "lag_min": 2.8
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-15",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-15 00:21",
+   "max_insert_mst": "2026-09-15 00:21",
+   "nearest_mcp_run": "2026-09-15 00:19",
+   "lag_min": 2.9
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-16",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-16 00:20",
+   "max_insert_mst": "2026-09-16 00:20",
+   "nearest_mcp_run": "2026-09-16 00:18",
+   "lag_min": 2.6
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-17",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-17 15:17",
+   "max_insert_mst": "2026-09-17 15:17",
+   "nearest_mcp_run": "2026-09-17 15:15",
+   "lag_min": 2.6
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-18",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-18 21:12",
+   "max_insert_mst": "2026-09-18 21:12",
+   "nearest_mcp_run": "2026-09-18 21:10",
+   "lag_min": 2.9
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-19",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-19 21:16",
+   "max_insert_mst": "2026-09-19 21:16",
+   "nearest_mcp_run": "2026-09-19 21:14",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-20",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-20 21:09",
+   "max_insert_mst": "2026-09-20 21:09",
+   "nearest_mcp_run": "2026-09-20 21:07",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-21",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-21 21:23",
+   "max_insert_mst": "2026-09-21 21:23",
+   "nearest_mcp_run": "2026-09-21 21:21",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-22",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-22 21:16",
+   "max_insert_mst": "2026-09-22 21:16",
+   "nearest_mcp_run": "2026-09-22 21:14",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-23",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-23 21:10",
+   "max_insert_mst": "2026-09-23 21:10",
+   "nearest_mcp_run": "2026-09-23 21:09",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-24",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-24 21:27",
+   "max_insert_mst": "2026-09-24 21:27",
+   "nearest_mcp_run": "2026-09-24 21:25",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-25",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-25 21:25",
+   "max_insert_mst": "2026-09-25 21:25",
+   "nearest_mcp_run": "2026-09-25 21:23",
+   "lag_min": 3.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-26",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-26 21:24",
+   "max_insert_mst": "2026-09-26 21:24",
+   "nearest_mcp_run": "2026-09-26 21:21",
+   "lag_min": 3.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-27",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-27 21:14",
+   "max_insert_mst": "2026-09-27 21:14",
+   "nearest_mcp_run": "2026-09-27 21:12",
+   "lag_min": 3.0
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-28",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-28 22:33",
+   "max_insert_mst": "2026-09-28 22:33",
+   "nearest_mcp_run": "2026-09-28 22:32",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-29",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-29 21:34",
+   "max_insert_mst": "2026-09-29 21:34",
+   "nearest_mcp_run": "2026-09-29 21:32",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-09-30",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-30 21:26",
+   "max_insert_mst": "2026-09-30 21:26",
+   "nearest_mcp_run": "2026-09-30 21:24",
+   "lag_min": 2.9
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-10-01",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-01 21:35",
+   "max_insert_mst": "2026-10-01 21:35",
+   "nearest_mcp_run": "2026-10-01 21:33",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-10-02",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-02 21:31",
+   "max_insert_mst": "2026-10-02 21:31",
+   "nearest_mcp_run": "2026-10-02 21:29",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-10-03",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-03 21:20",
+   "max_insert_mst": "2026-10-03 21:20",
+   "nearest_mcp_run": "2026-10-03 21:18",
+   "lag_min": 2.8
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-10-04",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-04 21:24",
+   "max_insert_mst": "2026-10-04 21:24",
+   "nearest_mcp_run": "2026-10-04 21:23",
+   "lag_min": 1.9
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-10-05",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-05 21:09",
+   "max_insert_mst": "2026-10-05 21:09",
+   "nearest_mcp_run": "2026-10-05 21:08",
+   "lag_min": 1.9
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-10-06",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-06 20:54",
+   "max_insert_mst": "2026-10-06 20:54",
+   "nearest_mcp_run": "2026-10-06 20:52",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029",
+   "report_date": "2026-10-07",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-07 20:37",
+   "max_insert_mst": "2026-10-07 20:37",
+   "nearest_mcp_run": "2026-10-07 20:35",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-08-28",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-28 04:39",
+   "max_insert_mst": "2026-08-28 04:39",
+   "nearest_mcp_run": "2026-08-28 04:38",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-08-29",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-30 00:02",
+   "max_insert_mst": "2026-08-30 00:02",
+   "nearest_mcp_run": "2026-08-30 00:01",
+   "lag_min": 1.9
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-08-30",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-08-30 23:47",
+   "max_insert_mst": "2026-08-30 23:47",
+   "nearest_mcp_run": "2026-08-30 23:46",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-01",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-02 00:07",
+   "max_insert_mst": "2026-09-02 00:07",
+   "nearest_mcp_run": "2026-09-02 00:05",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-02",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-03 00:03",
+   "max_insert_mst": "2026-09-03 00:03",
+   "nearest_mcp_run": "2026-09-03 00:02",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-03",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-04 00:01",
+   "max_insert_mst": "2026-09-04 00:01",
+   "nearest_mcp_run": "2026-09-03 23:59",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-04",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-04 23:57",
+   "max_insert_mst": "2026-09-04 23:57",
+   "nearest_mcp_run": "2026-09-04 23:56",
+   "lag_min": 1.6
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-05",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-06 00:03",
+   "max_insert_mst": "2026-09-06 00:03",
+   "nearest_mcp_run": "2026-09-06 00:01",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-07",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-08 00:07",
+   "max_insert_mst": "2026-09-08 00:07",
+   "nearest_mcp_run": "2026-09-08 00:05",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-08",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-09 00:30",
+   "max_insert_mst": "2026-09-09 00:30",
+   "nearest_mcp_run": "2026-09-09 00:28",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-09",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-10 00:01",
+   "max_insert_mst": "2026-09-10 00:01",
+   "nearest_mcp_run": "2026-09-09 23:59",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-10",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-10 23:39",
+   "max_insert_mst": "2026-09-10 23:39",
+   "nearest_mcp_run": "2026-09-10 23:38",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-14",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-14 00:59",
+   "max_insert_mst": "2026-09-14 00:59",
+   "nearest_mcp_run": "2026-09-14 00:58",
+   "lag_min": 1.6
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-15",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-15 00:50",
+   "max_insert_mst": "2026-09-15 00:50",
+   "nearest_mcp_run": "2026-09-15 00:48",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-16",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-16 00:48",
+   "max_insert_mst": "2026-09-16 00:48",
+   "nearest_mcp_run": "2026-09-16 00:46",
+   "lag_min": 2.4
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-17",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-17 15:39",
+   "max_insert_mst": "2026-09-17 15:39",
+   "nearest_mcp_run": "2026-09-17 15:37",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-18",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-18 21:37",
+   "max_insert_mst": "2026-09-18 21:37",
+   "nearest_mcp_run": "2026-09-18 21:35",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-19",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-19 21:40",
+   "max_insert_mst": "2026-09-19 21:40",
+   "nearest_mcp_run": "2026-09-19 21:37",
+   "lag_min": 3.0
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-20",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-20 21:35",
+   "max_insert_mst": "2026-09-20 21:35",
+   "nearest_mcp_run": "2026-09-20 21:33",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-21",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-21 21:46",
+   "max_insert_mst": "2026-09-21 21:46",
+   "nearest_mcp_run": "2026-09-21 21:44",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-22",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-22 21:37",
+   "max_insert_mst": "2026-09-22 21:37",
+   "nearest_mcp_run": "2026-09-22 21:35",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-23",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-23 21:55",
+   "max_insert_mst": "2026-09-23 21:55",
+   "nearest_mcp_run": "2026-09-23 21:53",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-24",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-24 21:51",
+   "max_insert_mst": "2026-09-24 21:51",
+   "nearest_mcp_run": "2026-09-24 21:49",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-25",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-25 21:51",
+   "max_insert_mst": "2026-09-25 21:51",
+   "nearest_mcp_run": "2026-09-25 21:50",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-26",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-26 21:49",
+   "max_insert_mst": "2026-09-26 21:49",
+   "nearest_mcp_run": "2026-09-26 21:47",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-27",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-27 21:42",
+   "max_insert_mst": "2026-09-27 21:42",
+   "nearest_mcp_run": "2026-09-27 21:40",
+   "lag_min": 2.7
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-28",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-28 23:23",
+   "max_insert_mst": "2026-09-28 23:23",
+   "nearest_mcp_run": "2026-09-28 23:21",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-29",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-29 21:53",
+   "max_insert_mst": "2026-09-29 21:53",
+   "nearest_mcp_run": "2026-09-29 21:51",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-09-30",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-30 21:49",
+   "max_insert_mst": "2026-09-30 21:49",
+   "nearest_mcp_run": "2026-09-30 21:47",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-10-01",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-01 21:52",
+   "max_insert_mst": "2026-10-01 21:52",
+   "nearest_mcp_run": "2026-10-01 21:50",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-10-02",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-02 21:46",
+   "max_insert_mst": "2026-10-02 21:46",
+   "nearest_mcp_run": "2026-10-02 21:45",
+   "lag_min": 1.8
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-10-03",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-03 21:37",
+   "max_insert_mst": "2026-10-03 21:37",
+   "nearest_mcp_run": "2026-10-03 21:36",
+   "lag_min": 1.9
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-10-04",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-04 21:41",
+   "max_insert_mst": "2026-10-04 21:41",
+   "nearest_mcp_run": "2026-10-04 21:40",
+   "lag_min": 1.7
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-10-05",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-05 21:24",
+   "max_insert_mst": "2026-10-05 21:24",
+   "nearest_mcp_run": "2026-10-05 21:22",
+   "lag_min": 2.5
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-10-06",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-06 21:09",
+   "max_insert_mst": "2026-10-06 21:09",
+   "nearest_mcp_run": "2026-10-06 21:07",
+   "lag_min": 2.1
+  },
+  {
+   "exp": "agi_plg_email_inline_upgrade_erp",
+   "report_date": "2026-10-07",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-07 20:51",
+   "max_insert_mst": "2026-10-07 20:51",
+   "nearest_mcp_run": "2026-10-07 20:49",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-09-25",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-25 00:21",
+   "max_insert_mst": "2026-09-25 00:21",
+   "nearest_mcp_run": "2026-09-25 00:20",
+   "lag_min": 1.8
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-09-26",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-26 00:21",
+   "max_insert_mst": "2026-09-26 00:21",
+   "nearest_mcp_run": "2026-09-26 00:19",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-09-27",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-27 00:17",
+   "max_insert_mst": "2026-09-27 00:17",
+   "nearest_mcp_run": "2026-09-27 00:15",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-09-28",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-28 00:10",
+   "max_insert_mst": "2026-09-28 00:10",
+   "nearest_mcp_run": "2026-09-28 00:08",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-09-29",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-09-30 00:26",
+   "max_insert_mst": "2026-09-30 00:26",
+   "nearest_mcp_run": "2026-09-30 00:25",
+   "lag_min": 1.6
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-10-01",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-01 00:19",
+   "max_insert_mst": "2026-10-01 00:19",
+   "nearest_mcp_run": "2026-10-01 00:18",
+   "lag_min": 1.8
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-10-02",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-02 00:17",
+   "max_insert_mst": "2026-10-02 00:17",
+   "nearest_mcp_run": "2026-10-02 00:15",
+   "lag_min": 2.6
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-10-03",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-04 00:03",
+   "max_insert_mst": "2026-10-04 00:03",
+   "nearest_mcp_run": "2026-10-04 00:01",
+   "lag_min": 2.0
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-10-04",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-05 00:02",
+   "max_insert_mst": "2026-10-05 00:02",
+   "nearest_mcp_run": "2026-10-05 00:00",
+   "lag_min": 2.3
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-10-05",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-05 23:47",
+   "max_insert_mst": "2026-10-05 23:47",
+   "nearest_mcp_run": "2026-10-05 23:45",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-10-06",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-06 23:32",
+   "max_insert_mst": "2026-10-06 23:32",
+   "nearest_mcp_run": "2026-10-06 23:31",
+   "lag_min": 1.8
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-10-07",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-07 23:19",
+   "max_insert_mst": "2026-10-07 23:19",
+   "nearest_mcp_run": "2026-10-07 23:17",
+   "lag_min": 2.2
+  },
+  {
+   "exp": "mobile_ios_contextual_nudges_v2",
+   "report_date": "2026-10-13",
+   "n_insert_ts": 1,
+   "insert_mst": "2026-10-13 07:32",
+   "max_insert_mst": "2026-10-13 07:32",
+   "nearest_mcp_run": "2026-10-13 07:30",
+   "lag_min": 2.3
+  }
+ ]
+}

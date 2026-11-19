@@ -1,0 +1,53 @@
+{
+ "1_pathC_metric_in_two_categories": {
+  "expected": "2 rows: guardrail p 0.04 and informative p 0.08, each with control 7.86",
+  "old": [
+   {
+    "cat": "guardrail",
+    "p": 0.04,
+    "ctrl": 7.86
+   }
+  ],
+  "new": [
+   {
+    "cat": "guardrail",
+    "p": 0.04,
+    "ctrl": 7.86
+   },
+   {
+    "cat": "informative",
+    "p": 0.08,
+    "ctrl": 7.86
+   }
+  ],
+  "pass_new": true
+ },
+ "2_pathB_join_grain": {
+  "expected": "2 rows (one per category), not 4",
+  "old_rows": 4,
+  "new_rows": 2,
+  "new": [
+   {
+    "cat": "guardrail",
+    "p": 0.04,
+    "delta": 0.47
+   },
+   {
+    "cat": "informative",
+    "p": 0.08,
+    "delta": 0.47
+   }
+  ],
+  "pass_new": true
+ },
+ "3_pathPL_complete_rollups": {
+  "expected": "true line delta = total delta = 9 cells x $1/user = 0.09 ... see total_delta_gcr_per_user",
+  "old_sum_of_returned_cells": 8.0,
+  "old_total_delta": 9.0,
+  "old_cells_returned": 8,
+  "new_sum_of_returned_cells": 8.0,
+  "new_line_rollup": 9.0,
+  "new_total_delta": 9.0,
+  "pass_new": true
+ }
+}

@@ -1,0 +1,18 @@
+[
+ {"id": "RT-01", "q": "Did the experiment win? recore_abn_gdexp_13936", "expect": "experimentation-hm-did-it-work"},
+ {"id": "RT-02", "q": "did mobile_ios_contextual_nudges_v2 win", "expect": "experimentation-hm-did-it-work"},
+ {"id": "RT-03", "q": "Is the lift significant for cart_consolidated_billing_long_form_v2?", "expect": "experimentation-hm-did-it-work"},
+ {"id": "RT-04", "q": "Was agi_plg_email_inline_upgrade_erp still significant before rollout, or did it flicker?", "expect": "experimentation-hm-did-it-work"},
+ {"id": "RT-05", "q": "Give me the full readout for ISC_Legacy_Vs_AWS_DoNoHarm", "expect": "experimentation-hm-did-it-work"},
+ {"id": "RT-06", "q": "Show me the full scorecard and all metric results for experiment X", "expect": "experimentation-scorecard OR experimentation-hm-did-it-work"},
+ {"id": "RT-07", "q": "get_experiment_analysis failed for my experiment - is there scorecard data?", "expect": "experimentation-scorecard"},
+ {"id": "RT-08", "q": "Should I ship this experiment? What are the rollout criteria?", "expect": "experimentation-rollout-framework"},
+ {"id": "RT-09", "q": "What iGCR did recore_abn_gdexp_13936 deliver?", "expect": "experimentation-hm-whats-it-worth"},
+ {"id": "RT-10", "q": "How do I calculate iGCR for an experiment with the formula?", "expect": "experimentation-compute-igcr"},
+ {"id": "RT-11", "q": "What is the enterprise customer iGCR from ba_gdii for last month?", "expect": "experimentation-compute-igcr"},
+ {"id": "RT-12", "q": "What is the GCR lift on productivity_email_users_page worth per day?", "expect": "experimentation-hm-whats-it-worth"},
+ {"id": "RT-13", "q": "Where did the GCR difference in recore_abn_gdexp_13936 come from - which product lines, new vs renewal?", "expect": "experimentation-hm-whats-it-worth"},
+ {"id": "RT-14", "q": "Which products benefited from experiment X? product breakdown of orders", "expect": "experimentation-product-impact OR experimentation-hm-whats-it-worth"},
+ {"id": "RT-15", "q": "What is the win rate across all experiments this quarter?", "expect": "experimentation-portfolio"},
+ {"id": "RT-16", "q": "Does my experiment have a sample ratio mismatch?", "expect": "experimentation-srm-diagnosis"}
+]

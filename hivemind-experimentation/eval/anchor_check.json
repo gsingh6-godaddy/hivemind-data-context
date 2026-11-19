@@ -1,0 +1,71 @@
+{
+ "agi_plg_email_inline_upgrade_erp": {
+  "old_step1_anchor": [
+   "2026-10-06"
+  ],
+  "old_step1_rows": 36,
+  "old_step2_anchor": [
+   "2026-10-06"
+  ],
+  "old_step2_rows": 1,
+  "new_step1_anchor": [
+   "2026-10-06"
+  ],
+  "new_step1_rows": 36,
+  "new_publish_flags": [
+   ""
+  ],
+  "new_step2_anchor": [
+   "2026-10-06"
+  ],
+  "new_step2_rows": 1,
+  "mcp_anchor": "2026-10-06",
+  "pass": true
+ },
+ "MKT_WA_1249_Msg-Industry-Domain-Match-CM-24029": {
+  "old_step1_anchor": [
+   "2026-10-06"
+  ],
+  "old_step1_rows": 69,
+  "old_step2_anchor": [
+   "2026-10-06"
+  ],
+  "old_step2_rows": 2,
+  "new_step1_anchor": [
+   "2026-10-06"
+  ],
+  "new_step1_rows": 69,
+  "new_publish_flags": [
+   ""
+  ],
+  "new_step2_anchor": [
+   "2026-10-06"
+  ],
+  "new_step2_rows": 2,
+  "mcp_anchor": "2026-10-06",
+  "pass": true
+ },
+ "mobile_ios_contextual_nudges_v2": {
+  "old_step1_anchor": [
+   "2026-10-07"
+  ],
+  "old_step1_rows": 13,
+  "old_step2_anchor": [
+   "2026-10-07"
+  ],
+  "old_step2_rows": 1,
+  "new_step1_anchor": [
+   "2026-10-07"
+  ],
+  "new_step1_rows": 13,
+  "new_publish_flags": [
+   ""
+  ],
+  "new_step2_anchor": [
+   "2026-10-07"
+  ],
+  "new_step2_rows": 1,
+  "mcp_anchor": "2026-10-07",
+  "pass": true
+ }
+}
